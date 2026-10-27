@@ -36,6 +36,13 @@ Research before building when the user asks for it, or when the brief brings som
 - Sync every cut, fade and movement to an audio cue; synthesize in code for exact timing; whooshes for shape moves, soft clicks for text reveals; layer effects, ambience and music.
 - Sources: https://nobledesktop.com/blog/the-role-of-sound-design-in-motion-design, https://www.motiontheagency.com/blog/sound-design-examples-before-after-in-motion
 
+## vizavi-motion (merged Oct 2026)
+
+- A separate motion skill (version 1.6.1, written in Russian) built on three mechanics: quality by default (a camera that keeps moving through depth, motion blur and depth of field), direction before code (one thread, 3 to 5 options per scene, a full storyboard), and a mandatory review after the first build that checks the decoded export. Its parts now live in `craft.md`, `storyboard.md`, `review.md`, `interaction.md`, `three.md`, `models.md`, `images.md`, `video-references.md` and `styles.md`; `vizavi-map.md` maps every item.
+- Its 3D source and image provider research is dated 16.10.2026 and checked documentation only (no model downloaded and tested, no character continuity tested, nothing generated).
+- Its product UI module was adapted from the user's archives `higgsfield-motion-saas.skill` and `higgsfield-motion.skill` (handed over 15.10.2026; not an official Higgsfield work). Points of reference inside them: `higgsfield-motion/references/production-lessons.md` lines 318 to 325 and 351 to 375; `higgsfield-motion-saas/references/client-taste.md` line 63; `higgsfield-motion-saas/references/transitions.md` lines 45 to 68 and 95 to 100; `higgsfield-motion-saas/references/techniques.md`. The measurement and viewing statuses in those archives belong to their author and were not checked independently. Principles were taken over, not the implementations, brand palette, project tastes, fixed length, BPM, engine or tool installs.
+- `techniques.md` there names MahdiEdits lessons "Top 3 Most Used SaaS Video Transitions", "Overlapping Keyframes" and "Overlapping Keyframes in 3D"; their public URLs are not confirmed, so do not cite links for them.
+
 ## Music identity (Oct 2026, after the Sendoku film)
 
 - Earworms: a common global contour (rise then fall) plus an unusual interval or extra repeated notes, and a faster tempo, predicted which songs stick (Jakubowski et al.). Used in `theory.motif`. https://www.livescience.com/56739-what-makes-an-earworm-so-catchy.html

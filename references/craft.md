@@ -59,6 +59,8 @@ Rule: only results overshoot. A camera or a large panel that bounces looks amate
 - Copy style: short, declarative, two lines of two to three words. "Any address." / "In 3D. Instantly." Never an instruction or a lesson.
 - Typed text (a search field): each glyph rises 10 px out of a 5 px blur over 9 frames as its key sound plays; the caret blinks only when idle (every 18 frames), otherwise solid.
 - Numbers in a mono font (Geist Mono) with tabular feel; counters count up with expo out and each increment bumps the number's scale by 6 percent for 5 frames.
+- Type takes part in the action: the typeface's character and the plasticity of letters, words and the space between them, not just a caption appearing. Design the readable final layout first, then what the letters and words do to get there: assemble, change width, reveal through masks, relate in space, react to an object. Every effect has a job in the meaning.
+- The font is the product's own (`brief.md`). When a film needs another face or a pairing, pick an expressive one that is available and allowed, and check the actual glyphs (Cyrillic and other scripts the copy uses), the weights, the line breaks and the licence of the file (`rights.md`). If external fonts are not allowed, use allowed system fonts or draw the letters as geometry.
 
 ## Camera
 
@@ -69,6 +71,41 @@ Rule: only results overshoot. A camera or a large panel that bounces looks amate
 - Tilting from top down to oblique while things rise sells 3D. Start the tilt before the rise so the rise is seen in perspective.
 - Shift the target sideways (along the camera's right vector) to make room for panels instead of moving the 3D object.
 - Depth of field for focus changes: blur the 3D layer 14 to 16 px, scale it 1.04 to 1.06 and dim it while the payoff sits sharp in front.
+
+### The camera keeps moving, through depth (from vizavi-motion)
+
+- While the story is active the camera moves continuously: smooth acceleration and braking, one coherent path, motivated tilts, diagonals, slight rolls and fly arounds. A single linear zoom into a flat composition does not count.
+- Keep path, speed, orientation, target, field of view and focus as separate controls (mgpro's orbit parameters already split target, distance, azimuth, elevation and fov; give speed and focus their own curves too).
+- Design one long coherent path with waves of speed. Do not chain identical ease in outs that come to a dead stop on every accent.
+- At every join check position, direction, speed on screen and acceleration, not position alone.
+- In the reading phase of an active scene, a big travel settles into a calm arc or drift. A technical pause or the final readable frame needs no motion for its own sake: the end card's slow scale drift is enough, and a TV spot ends still (`destinations.md`).
+- Following the hero goes well with clear parallax in its surroundings.
+- A deliberate hard cut between different places does not need one continuous world coordinate across it.
+- The camera helps the action: it can follow a caret, close in on a click, pull back for the result, or move around layers spread in depth. Pick the one gesture that means something; do not do all of them in every scene.
+
+## Depth and layers
+
+- Foreground, middle ground and background differ in scale, in relative motion, in overlaps and in perspective. Show perspective depth and their motion against each other.
+- Protect silhouettes and text from accidental overlaps.
+- A label next to a moving 3D object is tied to the projection of its anchor (`three.md`), keeps its margin from the frame edge, and never jitters or lags behind.
+
+## Optics: motion blur, depth of field, radial blur (from vizavi-motion)
+
+Use motion blur for relative motion and controlled depth of field in spatial and close shots by default, always keeping the hero and the copy readable and recognisable. Apply them where the storyboard calls for them; the goal is quality, not showing every tool at once.
+
+- **Motion blur** shows how far something moved on screen during the exposure. A sharp, tracked hero can have a smeared background. Sub frame sampling or a renderer feature is a means, not proof that the effect shows: check the frames. The smear weakens as the motion brakes. In Remotion: smear copies for a fast object (`three.md`, Speed without motion blur), the cursor's trail (`interaction.md`), `@remotion/motion-blur` only where its render cost is worth it.
+- **Depth of field** isolates the chosen depth. When the camera closes in, focus follows the meaningful detail without accidental defocus. Near and far layers may go soft; the text and the hero stay recognisable. In a flat UI shot, do not make things unreadable just to tick a box.
+- **Radial or zoom blur** is a separate stylised accent for depth or fast flying cards (a radial blur on the outgoing frame of a dive, for example). It is neither depth of field nor motion blur, and never the maximum blur on the whole film.
+
+## Weight, form and secondary action (from vizavi-motion)
+
+- Objects have weight, inertia, material, light, contact and secondary reactions.
+- Combine anticipation, action, contact, reaction and settle, with different masses and curves per object. Never the same spring on every layer.
+- Form reads through geometry, light, normals, thickness, contact shadows and overlaps. A highlight, grain or particles do not fix a wrong construction. Texture and shadow follow the object and the light.
+- One main accent may carry coordinated secondary layers. When everything fights for attention, change the phase, scale, depth or contrast. Keep richness through hierarchy, not by removing the whole environment.
+- Change the accents and the shot sizes without long holds and without chaotic flicker.
+- Do not save the pace by removing required elements or by speeding up until text cannot be read.
+- Repeated flashes are not a substitute for energy (`review.md`, Flashes and strobing).
 
 ## Layout at 1920x1080
 

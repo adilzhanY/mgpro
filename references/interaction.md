@@ -48,6 +48,36 @@ A Bauwerk viewer called a generic drawn arrow "some sharp cursor" and asked for 
 - Enters from off the focus area (lower right is natural), never pops into existence on the target.
 - Rests briefly (hover) before a click; the hovered element shows its hover state.
 
+## The cursor leads an action (from vizavi-motion's product UI module)
+
+Give each episode one clear task: pick an item, change a setting, drag a card, rearrange a panel, start a process, show the result.
+
+- **The chain**: hover → the target reacts → press or grab → the change → a readable result. The cursor never wanders over a passive screen.
+- **The hit** is decided by the tip of the arrow (the hotspot), never by the centre of the sprite.
+- **Before a click** a short hover the viewer can read; **after it** a visible change of state that the click clearly caused.
+- **Fully visible**: the cursor stays sharp and whole while it presses, and never covers the button's label, the result or numbers that must be read.
+- **Few controls**: highlight only a few main controls per action (the source's guide is 1 to 3, not a quota).
+- **States in causal order**: hover, pressed or dragging, processing, success or selected, or another set that makes sense. Never show success before the process has finished. A chart, a percentage and any other indicator of one operation share one progress value (the counter rule in `elements.md`).
+- **Micro reactions**: a few functional ones (the target lighting up, a state change, a neighbouring card answering, a panel opening). They support the main point and never compete with it.
+- **Timing**: fit durations and amplitudes to the pace, the frame size and the reading window. The source's taste preset: a cursor move of 0.6 to 0.9 s on a small arc, a slight squeeze on the click and a recovery after it, entering and leaving off frame. That is one tuning, not a norm; entering and leaving off frame is compatible with the cursor being fully visible at the click. Never copy preset numbers onto every scene by rote.
+- **Going to a detail** is motivated by the action, and the text gets its time to be read.
+
+## Drag and drop
+
+- Fix the grab point and the offset between cursor and object at the grab.
+- The card lifts and follows on an arc, the drop zone lights up, and on the drop the card shrinks softly and settles into its slot.
+- A follow with lag can show weight and inertia, but must never look like the grip was lost: the main object stays under control and lags or catches up for a reason. Neighbours react after the event.
+- The drop, the snap and the last settle end in a stable, clear layout. Do not put the same spring on every layer.
+- Drags use the same easing as the thing being dragged (above), so the object never slips from under the pointer.
+
+## A film, not an app
+
+Animate the cursor, the grab, the states and the delays on the one timeline, computed from the frame (`review.md`, A timeline that gives the same frame every time). No real user input is needed to play it, and nothing depends on a previous mouse event. Full functional testing of fast repeated clicks, resizing and reduced motion is only needed when a live app is being built; do not turn a video demo into product development.
+
+## Check a product UI shot
+
+At speed and at the joins: is the action clear, is the grab precise, does the drop finish, do progress and states stay in sync, does the interface keep its identity where it should, are 2D, 2.5D and 3D really different (`three.md`), does the projection hold while the camera moves and after seeking backwards, can the overlays be read. Then check the decoded final file with its sound (`review.md`). A cursor, a `translateZ` or an extrusion parameter existing in the code does not prove the visual result.
+
 ## Collaborators' cursors
 
 Draw them as the product does: an arrow in the person's presence colour with a 2.4 px white stroke and a soft shadow, plus a name tag pill in the same colour (white 19 px 600 text) at the arrow's lower right. They move with the same path system, fly in from the side where their chat message is, and leave after their action. Use real colleague names only when the user gives them.

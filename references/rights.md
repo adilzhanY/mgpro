@@ -25,6 +25,10 @@ For each thing the film shows or plays, write where it comes from and on what te
 - **Fonts without a clear licence** or desktop fonts the user owns but cannot embed.
 - **Copyrightable text** that is not the product's own (instructions copied from a dataset, song lyrics, quotes).
 
+## Downloaded 3D models and generated images
+
+They are not part of the default, which stays "drawn in code". When a brief needs one, it may go in only with a licence you can point to for that exact file or output, and one that covers a published commercial (a free plan without a commercial licence, such as Krea Free or Recraft Free, does not). The vetted sources and the traps are in `models.md` and `images.md`. List each one in the reply: source, author, release or version, terms and the date you checked them.
+
 ## Claims are rights too
 
 - No statistic the product cannot back. Numbers on screen come from the product's data or are clearly the example user's (their 140 kg bench).

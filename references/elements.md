@@ -2,6 +2,14 @@
 
 Build these from the product's own tokens (colours, radius, font, its icon set). Hero size, isolated, floating. Shadows and glass on light brands; on dark brands, surfaces in the product's surface colour with a 1.5 px line border and the accent for everything that is alive. Code: `templates/kit/src/kit.tsx`; Bauwerk elements in `templates/examples/bauwerk/src/` (Search, Facade, HeroAct, PlanSheet, EndAct); torq elements in `templates/examples/torq/src/`.
 
+## One product across the film (from vizavi-motion)
+
+The parts float in isolation, but they belong to one believable app.
+
+- The data and the states carry over from shot to shot: the address searched in scene 1 is the building in scene 3, the set ticked in the logger is the one that counts in the rank. Never a new decorative card under a new title in every scene.
+- Keep the hierarchy of cards, panels and buttons, and one set of radii, shadows and line widths from the product's tokens throughout.
+- Example data is shown as an example, never as real properties or metrics of an existing service (`brief.md`, the product's own claim rules).
+
 # Light brand, desktop, AI (Bauwerk)
 
 ## Liquid glass panel
