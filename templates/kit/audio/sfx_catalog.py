@@ -3,6 +3,7 @@ Analyse the sound effect library so an agent can "see" every sound without ears.
 
     python sfx_catalog.py                 # analyse ~/.local/share/mgpro/sfx, write catalog + sheets
     python sfx_catalog.py --synth         # also render sfx.py's effects and analyse them the same way
+    python sfx_catalog.py --synth-only --check   # only the effects, each against the library targets
     python sfx_catalog.py --file a.wav    # print the analysis of one file (check a new effect)
 
 Run it with the library venv: ~/.local/share/mgpro/.venv/bin/python (numpy, scipy, librosa,
@@ -364,6 +365,57 @@ def sheets(rows, root, outdir, per_page=48, cols=6):
             Image.open(name).convert("RGB").quantize(colors=64).save(name, optimize=True)
 
 
+# Ranges a synthesized effect should land in (sfx/ANALYSIS.md section 4), as (low, high) per measure.
+# below500 is the share of energy under 500 Hz, above2k over 2 kHz, below2k under 2 kHz.
+TARGETS = {
+    "tap": dict(attack_ms=(0, 3), decay20_ms=(4, 15), length_ms=(10, 80), centroid_hz=(1500, 4500), below500=(0, 0.15), noisiness=(0.6, 1.0), width=(0, 0.4)),
+    "click": dict(attack_ms=(0, 3), decay20_ms=(4, 15), length_ms=(10, 140), centroid_hz=(1500, 4500), below500=(0, 0.15), noisiness=(0.55, 1.0), width=(0, 0.4)),
+    "tick": dict(attack_ms=(0, 1), decay20_ms=(4, 9), length_ms=(9, 25), centroid_hz=(3000, 10000), above2k=(0.5, 0.95), width=(0, 0.05)),
+    "blip": dict(attack_ms=(0, 2), decay20_ms=(13, 35), length_ms=(35, 180), centroid_hz=(1200, 3500), noisiness=(0.05, 0.3), width=(0, 0.3)),
+    "pop": dict(attack_ms=(1, 5), decay20_ms=(10, 40), length_ms=(70, 110), centroid_hz=(650, 1000), presence=(0, 0.03), noisiness=(0, 0.2), movement_semitones=(3, 7)),
+    "text": dict(decay20_ms=(13, 21), length_ms=(43, 96), centroid_hz=(900, 2000), movement_semitones=(-28, -5)),
+    "toggle": dict(attack_ms=(0, 3), decay20_ms=(40, 80), centroid_hz=(1000, 3500)),
+    "card": dict(attack_ms=(0, 5), decay20_ms=(12, 30), length_ms=(80, 180), centroid_hz=(70, 450), below500=(0.85, 1.0), low=(0.45, 1.0), width=(0, 0.05)),
+    "chip": dict(attack_ms=(0, 5), decay20_ms=(45, 87), length_ms=(105, 185)),
+    "impact": dict(attack_ms=(0, 12), decay20_ms=(30, 70), length_ms=(400, 1000), centroid_hz=(70, 420), sub=(0.55, 0.8), low=(0.2, 0.35), width=(0, 0.5)),
+    "swish": dict(attack_ms=(10, 30), decay20_ms=(8, 28), length_ms=(60, 160), centroid_hz=(200, 600), below2k=(0.9, 1.0), width=(0, 0.3)),
+    "whoosh": dict(attack_ms=(30, 100), decay20_ms=(30, 90), length_ms=(300, 500), centroid_hz=(300, 550), low=(0.6, 1.0), width=(0.4, 1.2)),
+    "airy": dict(attack_ms=(70, 170), decay20_ms=(250, 440), length_ms=(500, 1100), centroid_hz=(5000, 8500), air=(0.3, 0.9), noisiness=(0.8, 0.98), width=(0.4, 0.9)),
+    "panel_open": dict(attack_ms=(150, 280), length_ms=(220, 330), centroid_hz=(6000, 13000), movement_semitones=(6, 17)),
+    "panel_close": dict(attack_ms=(0, 15), length_ms=(200, 330), movement_semitones=(-17, -5)),
+    "success": dict(decay20_ms=(190, 290), length_ms=(280, 520), centroid_hz=(1200, 2600), width=(0, 0.6)),
+    "error": dict(attack_ms=(0, 15), decay20_ms=(40, 75), length_ms=(100, 220), centroid_hz=(180, 1000), noisiness=(0.15, 0.45), width=(0, 0.05)),
+    "logo": dict(attack_ms=(0, 50), decay20_ms=(110, 380), length_ms=(1200, 2400), centroid_hz=(700, 3000), width=(0, 0.5)),
+}
+
+
+def measure(r, k):
+    b = r["bands"]
+    return {"below500": b["sub"] + b["low"], "above2k": b["presence"] + b["air"], "below2k": b["sub"] + b["low"] + b["mid"],
+            "sub": b["sub"], "low": b["low"], "presence": b["presence"], "air": b["air"]}.get(k, r.get(k))
+
+
+def check(srows):
+    """Print each synthesized effect against its target ranges: measured value, and a star when outside."""
+    hit = tot = 0
+    for name in TARGETS:
+        rows = [r for r in srows if r["name"].rsplit("_", 1)[0] == name or r["name"] == name]
+        if not rows:
+            continue
+        keys = list(TARGETS[name])
+        print(f"\n{name}: " + ", ".join(f"{k} {lo:g} to {hi:g}" for k, (lo, hi) in TARGETS[name].items()))
+        for r in rows:
+            cells = []
+            for k in keys:
+                v = measure(r, k)
+                lo, hi = TARGETS[name][k]
+                ok = v is not None and lo <= v <= hi
+                hit, tot = hit + ok, tot + 1
+                cells.append(f"{k[:9]} {v:.3g}{'' if ok else '*'}")
+            print(f"  {r['name']:22s} " + "  ".join(cells))
+    print(f"\n{hit} of {tot} measures inside the library ranges (* marks the rest)")
+
+
 def render_synth(tmp):
     """Render each effect sfx.py makes (every character) to wav files in tmp."""
     import soundfile as sf
@@ -375,17 +427,32 @@ def render_synth(tmp):
     key = Key("G", "ionian")
     made = {}
     for ch in sfx.CHARACTERS:
-        made[f"blip_{ch}"] = sfx.blip(key, 4, ch)
-        made[f"tick_{ch}"] = sfx.tick(ch)
-        made[f"click_{ch}"] = sfx.click(ch)
-        made[f"whoosh_{ch}"] = sfx.whoosh(0.5, ch)
-        made[f"riser_{ch}"] = sfx.riser(key, 1.5, ch)
-        made[f"impact_{ch}"] = sfx.impact(ch)
-        made[f"chime_{ch}"] = sfx.chime(key, ch)
-        made[f"texture_{ch}"] = sfx.texture(2.0, ch, key)
-    made["reverse_swell"] = sfx.reverse_swell()
+        made[f"tap_{ch}"] = sfx.tap(ch, seed=1)
+        made[f"click_{ch}"] = sfx.click(ch, seed=1)
+        made[f"tick_{ch}"] = sfx.tick(ch, seed=1)
+        made[f"blip_{ch}"] = sfx.blip(key, 4, ch, seed=1)
+        made[f"pop_{ch}"] = sfx.pop(key, 2, ch, seed=1)
+        made[f"text_{ch}"] = sfx.text(key, 2, ch, seed=1)
+        made[f"toggle_{ch}"] = sfx.toggle(key, True, ch, seed=1)
+        made[f"card_{ch}"] = sfx.card(ch, seed=1)
+        made[f"chip_{ch}"] = sfx.chip(key, 0, ch, seed=1)
+        made[f"impact_{ch}"] = sfx.impact(ch, seed=1)
+        made[f"swish_{ch}"] = sfx.swish(0.12, ch, seed=1)
+        made[f"whoosh_{ch}"] = sfx.whoosh(0.45, ch, seed=1)
+        made[f"airy_{ch}"] = sfx.whoosh(0.8, ch, seed=1, air=True)
+        made[f"panel_open_{ch}"] = sfx.panel(True, ch, seed=1)
+        made[f"panel_close_{ch}"] = sfx.panel(False, ch, seed=1)
+        made[f"success_{ch}"] = sfx.success(key, ch, seed=1)
+        made[f"error_{ch}"] = sfx.error(key, ch, seed=1)
+        made[f"tier_{ch}"] = sfx.tier(key, 1, ch, seed=1)
+        made[f"logo_{ch}"] = sfx.logo(key, ch, seed=1)
+        made[f"riser_{ch}"] = sfx.riser(key, 1.5, ch, seed=1)
+        made[f"texture_{ch}"] = sfx.texture(2.0, ch, key, seed=1)
+    made["boom"] = sfx.boom("glass", seed=1)
+    made["transition"] = sfx.transition(0.35, "glass", seed=1)
+    made["reverse_swell"] = sfx.reverse_swell(seed=1)
     made["sub_drop"] = sfx.sub_drop()
-    made["stutter"] = sfx.stutter(sfx.blip(key, 4, "digital"))
+    made["stutter"] = sfx.stutter(sfx.blip(key, 4, "digital", seed=1))
     tmp.mkdir(parents=True, exist_ok=True)
     for k, v in made.items():
         v = np.asarray(v, float)
@@ -394,11 +461,27 @@ def render_synth(tmp):
     return tmp
 
 
+def synth_rows():
+    import shutil
+    import tempfile
+    tmp = render_synth(Path(tempfile.mkdtemp(prefix="mgpro-synth-")))
+    srows = []
+    for p in sorted(tmp.glob("*.wav")):
+        r = analyse(p, p.name)
+        r["name"] = p.stem
+        r["character"] = describe(r)
+        srows.append(r)
+    shutil.rmtree(tmp)
+    return srows
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", type=Path, default=LIB)
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--synth", action="store_true", help="also analyse sfx.py's effects into synth.json")
+    ap.add_argument("--synth-only", action="store_true", help="only analyse sfx.py's effects (no library scan)")
+    ap.add_argument("--check", action="store_true", help="with --synth or --synth-only: print every effect against the targets")
     ap.add_argument("--no-sheets", action="store_true")
     ap.add_argument("--file", type=Path, help="analyse one file and print it")
     a = ap.parse_args()
@@ -411,6 +494,13 @@ def main():
         return
 
     a.out.mkdir(parents=True, exist_ok=True)
+    if a.synth_only:
+        srows = synth_rows()
+        (a.out / "synth.json").write_text(json.dumps(srows, indent=1))
+        print(f"{len(srows)} synth effects analysed into {a.out / 'synth.json'}")
+        if a.check:
+            check(srows)
+        return
     rows = scan(a.root)
     bad = [r for r in rows if "length_ms" not in r]
     rows = [r for r in rows if "length_ms" in r]
@@ -423,18 +513,11 @@ def main():
         sheets(rows, a.root, a.out / "sheets")
 
     if a.synth:
-        import tempfile
-        tmp = render_synth(Path(tempfile.mkdtemp(prefix="mgpro-synth-")))
-        srows = []
-        for p in sorted(tmp.glob("*.wav")):
-            r = analyse(p, p.name)
-            r["name"] = p.stem
-            r["character"] = describe(r)
-            srows.append(r)
+        srows = synth_rows()
         (a.out / "synth.json").write_text(json.dumps(srows, indent=1))
-        import shutil
-        shutil.rmtree(tmp)
         print(f"{len(srows)} synth effects analysed")
+        if a.check:
+            check(srows)
 
 
 if __name__ == "__main__":
