@@ -30,11 +30,13 @@ Research before building when the user asks for it, or when the brief brings som
 
 - Upbeat ads: 100 to 140 BPM (product launches 100 to 120), major keys, bright instruments; claps and finger snaps over a modern beat, funky bass, plucky synths, soft piano; keep the arrangement uncluttered and the mids clear.
 - Sources: https://www.foximusic.com/blog/upbeat-music-for-a-commercial-glossary-guide/, https://uppbeat.io/music/category/commercial
+- Measured on 129 professional motion graphics films (Oct 2026): tempo spread about 108 to 148 BPM (10th to 90th percentile), only 18 percent between 117 and 123; 29 percent have no clear beat; onsets sit about 0.1 of a 16th off the grid; median spectral centroid 1.8 kHz. Details in `sound-research.md`, section 1; rules in `music.md`.
+- Fast music (above about 94 BPM) raised purchase intent only for promotion focused ads, in a study of 26,025 video ads: https://thearf.org/access-knowledge-2/publications/journal-of-advertising-research/when-fast-music-makes-ads-more-persuasive-and-when-it-doesnt/
 
 ## Sound design for motion
 
-- Sync every cut, fade and movement to an audio cue; synthesize in code for exact timing; whooshes for shape moves, soft clicks for text reveals; layer effects, ambience and music.
-- Sources: https://nobledesktop.com/blog/the-role-of-sound-design-in-motion-design, https://www.motiontheagency.com/blog/sound-design-examples-before-after-in-motion
+- Early note (Oct 2026): sync every cut, fade and movement to an audio cue; synthesize in code for exact timing; whooshes for shape moves, soft clicks for text reveals; layer effects, ambience and music. Sources: https://nobledesktop.com/blog/the-role-of-sound-design-in-motion-design, https://www.motiontheagency.com/blog/sound-design-examples-before-after-in-motion
+- Superseded in part by the sound research of 27 Oct 2026, which measured 129 professional films against the first three mgpro films and found that professionals do **not** sound every cut (the average cut gets 1.18 times the baseline onset strength; the mgpro films gave 18.6 times). Hierarchy, dips, sync tolerances, the vocabulary of sound types, variation, loudness per destination and the sources for all of it are in `sound-research.md`; the practical rules in `sound.md`; the licences of sound libraries in `rights.md`.
 
 ## vizavi-motion (merged Oct 2026)
 

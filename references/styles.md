@@ -25,7 +25,7 @@ These six parts were approved for one specific teaching demo, not as the plan fo
 
 - In the last three parts keep the identity of the interface, the data and the objects; change only how space is represented (`three.md`, One interface in 2D, 2.5D and 3D; the interaction rules in `interaction.md`).
 - Through all six parts one fixed screen space indicator: constant position and look, only the name of the current part changes. It is not tied to the world camera and is protected from overlaps and crops.
-- Energetic transitions land on expressive accents of the real music and effects while keeping reading and meaning (the sound side waits in `_incoming_vizavi_sound.md`).
+- Energetic transitions land on expressive accents of the real music and effects while keeping reading and meaning (the sound side is in `sound.md`, section 6).
 - This labelling and direction belong to that demo only; they are not a requirement for other films.
 
 ## Vetted sources
@@ -37,4 +37,4 @@ Add an entry only when it was actually checked: the site and the exact page, wha
 | 3D models | `models.md` | 16.10.2026 | documentation only, not each model downloaded |
 | Image generation and editing | `images.md` | 16.10.2026 | documentation only, not a practical test of keeping a character |
 
-VidIQ came up as a possible optional sound source for a future task; it is not a general dependency and not claimed to be free. It waits with the other sound notes in `_incoming_vizavi_sound.md`.
+VidIQ came up as a possible optional sound source for a future task; it is not a general dependency and not claimed to be free. It is noted in `music.md`, The music serves the picture.

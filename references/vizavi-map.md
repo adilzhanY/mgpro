@@ -2,9 +2,9 @@
 
 vizavi-motion 1.6.1 (`~/.claude/skills/vizavi-motion`, in Russian) was merged into mgpro in October 2026. Every rule, method, number, checklist item, workflow step and source it contains is listed below with its status in mgpro before the merge and where it lives now.
 
-Status before the merge: **covered** (mgpro already had the same idea), **partly** (mgpro had some of it), **lacked**, **contradicted** (mgpro had an opposing rule; mgpro's rule stays the default and vizavi's is recorded as an option). Sound content went to `_incoming_vizavi_sound.md` by design, to be merged after the separate sound research.
+Status before the merge: **covered** (mgpro already had the same idea), **partly** (mgpro had some of it), **lacked**, **contradicted** (mgpro had an opposing rule; mgpro's rule stays the default and vizavi's is recorded as an option). Sound content was held back by design and merged into `sound.md` and `music.md` after the separate sound research (Oct 2026); the holding file is gone.
 
-**Nothing was dropped.** Five items contradicted mgpro (S5, M3.6, RE.10, RE.12, D3.12); each is kept as an option next to mgpro's default, which rests on a lesson the user taught: Remotion is the stack every film, the kit and every lesson were built on; the destination decides size and frame rate (the Sendoku lesson, "ask first"); a published commercial uses nothing licence protected (the torq lesson). MS.28 is in partial tension with mgpro's "every visual event has a sound"; it waits in `_incoming_vizavi_sound.md` with a note for the sound merge.
+**Nothing was dropped.** Five items contradicted mgpro (S5, M3.6, RE.10, RE.12, D3.12); each is kept as an option next to mgpro's default, which rests on a lesson the user taught: Remotion is the stack every film, the kit and every lesson were built on; the destination decides size and frame rate (the Sendoku lesson, "ask first"); a published commercial uses nothing licence protected (the torq lesson). MS.28 was in partial tension with mgpro's old rule "every visual event has a sound"; the sound research replaced that rule with a hierarchy (hero, support, texture, none) that agrees with it (`sound.md` §2 and §7).
 
 ## SKILL.md (core)
 
@@ -26,8 +26,8 @@ Status before the merge: **covered** (mgpro already had the same idea), **partly
 | M1.8 | Motion blur from relative motion, controlled depth of field in spatial and close shots | partly | `craft.md` Optics; `SKILL.md` Golden rules, Depth; checklist |
 | M1.9 | Radial blur for cards or deep scenes when needed; it replaces neither DOF nor motion blur | lacked | `craft.md` Optics |
 | M1.10 | Keep readability and recognisability | covered | `craft.md` Readability, Optics |
-| M1.11 | Music and sound design by default, in sync; silence when the brief says so; never call a silent film scored | partly | `_incoming_vizavi_sound.md` §1 |
-| M1.12 | Now and then tie cuts and actions to expressive accents of the real music, not every beat | partly | `_incoming_vizavi_sound.md` §1, §3 |
+| M1.11 | Music and sound design by default, in sync; silence when the brief says so; never call a silent film scored | partly | `sound.md` §2 The sound plan comes first |
+| M1.12 | Now and then tie cuts and actions to expressive accents of the real music, not every beat | partly | `sound.md` §6 (cut on accents, sometimes); `music.md` The music serves the picture |
 | M2.1 | One original thread and a full dynamic storyboard before the full build | partly | `storyboard.md` §2; `SKILL.md` workflow 8 |
 | M2.2 | 3 to 5 substantially different options per scene; pick the strongest for the whole | lacked | `storyboard.md` §3; `SKILL.md` workflow 8, Golden rules |
 | M2.3 | Short options, the choice and a practical storyboard are enough; no reasoning written out | lacked | `storyboard.md` §3 |
@@ -37,7 +37,7 @@ Status before the merge: **covered** (mgpro already had the same idea), **partly
 | M2.7 | Two or three devices may combine into one action | lacked | `storyboard.md` §3 |
 | M2.8 | Probe the main technical or artistic risk before the expensive build | partly | `storyboard.md` Probe; `pipeline.md` Review loop; `SKILL.md` workflow 12 |
 | M3.1 | The first build is an internal unfinished draft, never handed over as final | partly | `review.md` The first build is a draft; `SKILL.md` workflow 13, Golden rules |
-| M3.2 | Review the whole film, each scene and join; with sound listen to music, effects, the mix | partly | `review.md` The first build (picture); `_incoming_vizavi_sound.md` §5 (listening) |
+| M3.2 | Review the whole film, each scene and join; with sound listen to music, effects, the mix | partly | `review.md` The first build (picture); `sound.md` §17 Checking without ears (listening) |
 | M3.3 | Check meaning, boring holds, pace, camera, readability, form, artefacts, joins, sync | partly | `review.md` What to check |
 | M3.4 | Fix the causes; recheck the changed parts and the whole | partly | `review.md` Fix, recheck, finish |
 | M3.5 | Never claim the skill works from its instructions or one good frame | lacked | `review.md` Honest statuses |
@@ -59,7 +59,7 @@ Status before the merge: **covered** (mgpro already had the same idea), **partly
 | SB.5 | Step 4: fill all shots and joins, check reading times and risks; a working plan, not a queue of approvals; respect an asked approval | partly | `storyboard.md` §4 (with intake's "Check the script with me first") |
 | SB.6 | Shot card: time and meaning, states and action, space, text, camera and optics, joins, sound, check | partly | `storyboard.md` The shot card |
 | SB.7 | Design transitions with both scenes: match cut (silhouette, scale, orientation, direction), a real mask, one location continuity | partly | `storyboard.md` Design a transition |
-| SB.8 | Probe in real quality and motion, with sound; length by need, no fixed 5 to 7 s; replaces neither storyboard nor review | lacked | `storyboard.md` Probe; sound part also `_incoming_vizavi_sound.md` §4 |
+| SB.8 | Probe in real quality and motion, with sound; length by need, no fixed 5 to 7 s; replaces neither storyboard nor review | lacked | `storyboard.md` Probe; sound side `sound.md` §2 |
 
 ## motion-and-sound.md
 
@@ -85,14 +85,14 @@ Status before the merge: **covered** (mgpro already had the same idea), **partly
 | MS.18 | One main accent with coordinated secondary layers; change phase, scale, depth, contrast when all compete | partly | `craft.md` Weight, form and secondary action |
 | MS.19 | Never save the pace by cutting required elements or by unreadable speed | lacked | `craft.md` Weight; `review.md` Fix |
 | MS.20 | Repeated flashes are not energy | lacked | `craft.md` Weight; `review.md` Flashes |
-| MS.21 | Music and effects part of the staging from the start unless silent; method free; character matters | partly | `_incoming_vizavi_sound.md` §2 |
-| MS.22 | Music needs motif or groove, development, contrast, ending; whooshes and hits are not a composition; effects tied to motion, contact, material | partly | `_incoming_vizavi_sound.md` §2 |
-| MS.23 | Sound and picture from the same events; recompute accents after a speed ramp; no accidental tempo or pitch change | partly | `_incoming_vizavi_sound.md` §2 |
-| MS.24 | Listen to the full mix and layers; balance, clipping, clicks, sync, tail; metrics are not musical quality; keep "not made" and "not heard" apart | partly | `_incoming_vizavi_sound.md` §2 |
-| MS.25 | Plan musical points (note, hit, phrase or harmony change, pause, return) to support cuts, reveals, contact, endings; occasional, not every beat; piano only an example | partly | `_incoming_vizavi_sound.md` §3 |
-| MS.26 | Accent map from the real track: perceived peak, visual target, nearest frame `frame / fps`; offsets; grid or file start is not enough; check by ear | lacked | `_incoming_vizavi_sound.md` §3 |
-| MS.27 | When a match fails, adjust gently; meaning, reading, voice and a silent brief beat the beat | lacked | `_incoming_vizavi_sound.md` §3 |
-| MS.28 | Effects support, complement or leave room; no same whoosh on every transition; update the accent map after edits; never claim perfect sync unchecked | contradicted in part ("every visual event has a sound") | `_incoming_vizavi_sound.md` §3 and Notes for the merge |
+| MS.21 | Music and effects part of the staging from the start unless silent; method free; character matters | partly | `sound.md` §2; `music.md` The music serves the picture |
+| MS.22 | Music needs motif or groove, development, contrast, ending; whooshes and hits are not a composition; effects tied to motion, contact, material | partly | `music.md` The music serves the picture; `sound.md` §2 |
+| MS.23 | Sound and picture from the same events; recompute accents after a speed ramp; no accidental tempo or pitch change | partly | `music.md` The music serves the picture; `sound.md` §2 (speed ramps) |
+| MS.24 | Listen to the full mix and layers; balance, clipping, clicks, sync, tail; metrics are not musical quality; keep "not made" and "not heard" apart | partly | `sound.md` §17 Checking without ears |
+| MS.25 | Plan musical points (note, hit, phrase or harmony change, pause, return) to support cuts, reveals, contact, endings; occasional, not every beat; piano only an example | partly | `sound.md` §6 (cut on accents, sometimes); `music.md` The music serves the picture |
+| MS.26 | Accent map from the real track: perceived peak, visual target, nearest frame `frame / fps`; offsets; grid or file start is not enough; check by ear | lacked | `sound.md` §6 (the accent map) |
+| MS.27 | When a match fails, adjust gently; meaning, reading, voice and a silent brief beat the beat | lacked | `sound.md` §6 (cut on accents, sometimes) |
+| MS.28 | Effects support, complement or leave room; no same whoosh on every transition; update the accent map after edits; never claim perfect sync unchecked | contradicted in part, resolved by the sound rewrite | `sound.md` §2 and §7: the hierarchy that replaced "every visual event has a sound" |
 
 ## review-and-export.md
 
@@ -100,26 +100,26 @@ Status before the merge: **covered** (mgpro already had the same idea), **partly
 |---|---|---|---|
 | RE.1 | A working check, not a certificate | lacked | `review.md` intro |
 | RE.2 | First result is a draft; full view at normal speed, then each scene and join | partly | `review.md` The first build is a draft |
-| RE.3 | Listen to the full mix and separate layers | partly | `_incoming_vizavi_sound.md` §5 |
+| RE.3 | Listen to the full mix and separate layers | partly | `sound.md` §17 |
 | RE.4 | Notes as interval → observation → cause → fix → recheck | lacked | `review.md` (in `REVIEW.md`); `pipeline.md` Review loop; `SKILL.md` workflow 13 |
 | RE.5 | No faked iterations; if no defects, record what was checked | lacked | `review.md` The first build is a draft |
-| RE.6 | Checklist: idea and thread, camera and joins, type, form and artefacts, blur and focus, music and effects, format and requirements | partly | `review.md` What to check (sound bullet points to `_incoming_vizavi_sound.md` §5) |
+| RE.6 | Checklist: idea and thread, camera and joins, type, form and artefacts, blur and focus, music and effects, format and requirements | partly | `review.md` What to check; sound side `sound.md` §17 |
 | RE.7 | Fix the causes, re-view with neighbouring phases and the whole | partly | `review.md` Fix, recheck, finish |
 | RE.8 | After simplifying, compare with the brief; "cleaner" with missing elements is not accepted | lacked | `review.md` Fix, recheck, finish |
 | RE.9 | Finish when required is done and checked, defects fixed, only taste left | lacked | `review.md` Fix, recheck, finish |
 | RE.10 | Prefer plain HTML, CSS, JS; do not require Remotion; a preference, not a ban; vanilla not always better | contradicted | `pipeline.md` "When Remotion is not the right tool" |
-| RE.11 | Web Audio API is not audio.js; no fixed generator; do not rebuild the user's stack | partly | `_incoming_vizavi_sound.md` §5; `pipeline.md` (never rebuild a chosen stack) |
+| RE.11 | Web Audio API is not audio.js; no fixed generator; do not rebuild the user's stack | partly | `music.md` The music serves the picture (method free, never rebuild a chosen stack); `pipeline.md` |
 | RE.12 | Default MP4 1920x1080, even 60 fps, H.264, yuv420p, AAC; sources extra; 4K on request; never call a file 4K or 60 fps when it is not | contradicted | `pipeline.md` Finishing; `review.md` Check the decoded export |
 | RE.13 | Export step 1: every frame at `i / fps`, complete and ordered, never a realtime recording | partly | `pipeline.md` plain route step 1; `review.md` timeline |
-| RE.14 | Export step 2: a real mixed audio file through offline render; a realtime preview is not proof | partly | `_incoming_vizavi_sound.md` §5; `pipeline.md` plain route step 2 |
-| RE.15 | Export step 3: FFmpeg mux, keep fps and length, map streams, lose nothing, no audio on a silent brief | partly | `pipeline.md` plain route step 3; `_incoming_vizavi_sound.md` §5 |
+| RE.14 | Export step 2: a real mixed audio file through offline render; a realtime preview is not proof | partly | `pipeline.md` plain route step 2; `sound.md` §17 (the decoded file) |
+| RE.15 | Export step 3: FFmpeg mux, keep fps and length, map streams, lose nothing, no audio on a silent brief | partly | `pipeline.md` plain route step 3; `sound.md` §17 |
 | RE.16 | Export step 4: settle start and tails; never cut the ending; no blind `-shortest` | lacked | `pipeline.md` Finishing |
-| RE.17 | Export step 5: check the decoded MP4 (codec, pixel format, size, fps, timestamps, frames, length, AAC, AV sync, start, end, boundaries) | lacked | `review.md` Check the decoded export (`ffprobe` command); sound side `_incoming_vizavi_sound.md` §5 |
+| RE.17 | Export step 5: check the decoded MP4 (codec, pixel format, size, fps, timestamps, frames, length, AAC, AV sync, start, end, boundaries) | lacked | `review.md` Check the decoded export (`ffprobe` command); sound side `sound.md` §17 |
 | RE.18 | If the environment blocks the export: blocker, finished parts, sources and instructions; HTML is not the video; no auto install | lacked | `review.md` When the environment cannot export |
 | RE.19 | Decode the final file; first and last frames, frames around every boundary, holds, fastest phases; the kinds of evidence do not replace each other | partly | `review.md` Check the decoded export |
-| RE.20 | Sync check against the real track's accents and the decoded frames, including the offset after mux | lacked | `_incoming_vizavi_sound.md` §5 |
+| RE.20 | Sync check against the real track's accents and the decoded frames, including the offset after mux | lacked | `sound.md` §6 (the accent map, rechecked after muxing) and §17 |
 | RE.21 | 20 s at 60 fps = 1200 frames on 0 to 1199 over 60; the end point is not a frame; 20 s only an example | lacked | `review.md` Frame count |
-| RE.22 | An audio stream is not good sound; silent stream never passes; AAC alone proves nothing | lacked | `review.md` Audio; `_incoming_vizavi_sound.md` §5 |
+| RE.22 | An audio stream is not good sound; silent stream never passes; AAC alone proves nothing | lacked | `review.md` Audio; `sound.md` §17 |
 | RE.23 | Same frame after cold seek, rewind, jump; analytic or baked state for simulations; one random seed is not enough | partly | `review.md` A timeline that gives the same frame every time |
 | RE.24 | Compare source and output by hash to keep a version | lacked | `review.md` timeline section |
 | RE.25 | Never label an earlier weak result "without the skill" when the skill was used | lacked | `review.md` Honest statuses |
@@ -155,7 +155,7 @@ Status before the merge: **covered** (mgpro already had the same idea), **partly
 | UI.19 | Timing by pace, frame and reading; preset: move 0.6 to 0.9 s on a small arc, squeeze on click, off frame entry and exit; not a norm | partly | `interaction.md` Timing |
 | UI.20 | A few functional micro reactions | lacked | `interaction.md` Micro reactions |
 | UI.21 | Going to a detail is motivated by the action; text gets reading time | partly | `interaction.md` |
-| UI.22 | Tie some cuts and reveals to real music and effect accents, not every beat | partly | `_incoming_vizavi_sound.md` §6 |
+| UI.22 | Tie some cuts and reveals to real music and effect accents, not every beat | partly | `sound.md` §6 (cut on accents, sometimes) |
 | UI.23 | An object passed between scenes matches position, size, state; no ghost; results grow from their cause; cards on soft arcs | partly | `transitions.md` Passing an object between scenes |
 | UI.24 | A morph changes real dimensions, never stretches the whole UI | lacked | `transitions.md` Passing an object |
 | UI.25 | Keep the interface's identity from flat to spatial | lacked | `transitions.md`; `three.md` One interface |
@@ -224,7 +224,7 @@ Status before the merge: **covered** (mgpro already had the same idea), **partly
 | IP.16 | Local ComfyUI MCP, SD1.5 with IPAdapter, rembg; never auto install; Klein 4B needs 8.4 GB, too much for an RTX 3050 6 GB | lacked | `images.md` An optional local route (with this machine's RTX 5070 12 GB noted) |
 | IP.17 | Same canonical references; animate a cutout or rig rather than generate each frame; check real alpha | lacked | `images.md` Keep one hero, Real transparency |
 | IP.18 | Report provider, model, route, date, terms | lacked | `images.md` Say what was used; `rights.md` |
-| IP.19 | VidIQ as an optional future sound source, not free by default, no voice chosen | lacked | `_incoming_vizavi_sound.md` §7; `styles.md` |
+| IP.19 | VidIQ as an optional future sound source, not free by default, no voice chosen | lacked | `music.md` The music serves the picture (VidIQ); `styles.md` |
 | IP.20 | No generation was run while preparing the notes | lacked | `images.md` Say what was used |
 
 ## styles-and-sources.md
@@ -242,9 +242,9 @@ Status before the merge: **covered** (mgpro already had the same idea), **partly
 | ST.9 | 3D plus UI part | lacked | `styles.md` table |
 | ST.10 | The last three keep identity, change only the spatial model | lacked | `styles.md`; `three.md` One interface |
 | ST.11 | One fixed screen space indicator through all six parts | lacked | `styles.md` |
-| ST.12 | Energetic transitions on real music accents, keeping reading | lacked | `styles.md`; `_incoming_vizavi_sound.md` §6 |
+| ST.12 | Energetic transitions on real music accents, keeping reading | lacked | `styles.md`; `sound.md` §6 |
 | ST.13 | This labelling belongs to the demo only | lacked | `styles.md` |
-| ST.14 | Sources researched 16.10.2026, documentation only; VidIQ optional | lacked | `styles.md` Vetted sources; `_incoming_vizavi_sound.md` §7 |
+| ST.14 | Sources researched 16.10.2026, documentation only; VidIQ optional | lacked | `styles.md` Vetted sources; `music.md` The music serves the picture (VidIQ) |
 | ST.15 | Add only checked entries (page, availability, account, terms, format, date, method, limits); keep text, preview, download, file and working use apart | lacked | `styles.md` Vetted sources |
 
 ## video-references.md

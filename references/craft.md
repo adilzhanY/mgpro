@@ -6,7 +6,7 @@ Everything here is in frames at 60 fps unless it says otherwise. The code lives 
 
 - The grid is the film's own: tempo, meter and form come from `src/music.json` (see `music.md`), and `lib.ts` turns them into `BEAT`, `BAR`, `at(bar, beat)` and `SECTION`. At 60 fps a beat is 3600 / BPM frames: 75 BPM is 48, 100 is 36, 112.5 is 32, 128.57 is 28, 144 is 25, 171.43 is 21.
 - Never assume 30 frames a beat. A 30 s film is 1800 frames, which is 9.4 bars at 75 BPM and 21 bars at 171.
-- Scene starts on bar lines or the form's section starts. Hits (a pin landing, a badge popping, the drop) on beats. Fast repeated events (typing, traced walls, found windows, slider detents) on the genre's subdivision (16ths, 8th note triplets in trap rolls, 8ths in 12/8), or at a steady 2.5 to 5 frame spacing that reads as a run.
+- Structural changes (a new act, the reveal, the end card) start on bar lines or the form's section starts. Ordinary cuts and scene changes fall with the action, not on the downbeat: a bar downbeat already measures 3 to 9x louder from the music alone, so cutting on every one makes every cut a slam (`sound.md`, Sync). Hits that are results (a pin landing, a badge popping, the drop) on beats. Fast repeated events (typing, traced walls, found windows, slider detents) on the genre's subdivision (16ths, 8th note triplets in trap rolls, 8ths in 12/8), or at a steady 2.5 to 5 frame spacing that reads as a run.
 - Choose the tempo for the film, not for easy maths: `grooves.FRAME_TEMPOS` lists tempos whose beat is a whole number of frames in every range from 72 to 171 BPM.
 
 ## Easing

@@ -102,3 +102,36 @@ Fix: `references/music.md` (a new score per film, with a contract), `music/regis
 ## Where it is shown changes everything
 
 After the film was done the user asked whether an ad must be 30, 45 or 60 s. It depends on where it is shown, and the answer exposed a gap: the Sendoku film, a drawn commercial, would not pass Google Play's preview guidance (at least 80 percent real app experience, the real app within 10 s, no call to action text), and Apple only takes screen captures of the app. Its 16:9 frame also does not fit TikTok, Reels or Shorts. The user asked for the skill to ask first. Now it does (`intake.md`), and every destination's rules are in `destinations.md`, with formats and safe zone guides in the kit.
+
+# The first three films were clones of each other (sound, measured Oct 2026)
+
+After the Sendoku fix (a new score for every film), the soundtracks of Bauwerk, torq and Sendoku were measured against 129 professional motion graphics films with the same analysis (`sound-research.md`, section 1). The music fix had not gone far enough: the three films were the same film three times, and the habits that made them so lived in the skill, not in any one score.
+
+What was measured:
+
+| Metric | Bauwerk, torq, Sendoku | 129 professional films |
+|---|---|---|
+| distance between two films' 10 metric profiles | 0.88 to 1.60 | median 4.1 between different makers (10th percentile 2.7); only 0.45 % of 8,256 pairs are as close as the most distant AI pair |
+| strong transients shared with another film | torq and Sendoku 42 %, the others 15 to 17 % | median about 5 % |
+| tempo | 120.2 BPM, all three | spread 108 to 148 BPM; 29 % have no clear beat |
+| loudness | -14.2, -14.1, -14.0 LUFS; true peak -1.36, -0.96, -1.36 | -21 to -10 LUFS |
+| the gap | one, at exactly 13.75 s (45.8 %) in all three, dead silence, returning only 3.6 to 6 dB louder | dips (20 dB down) a median 4 per film, clustered at the opening and before the end card; 71 % have no near silence; re-entries come back about +9 dB |
+| onsets on the 16th grid | 91 to 100 % | 78 % |
+| spectral centroid | 2.3 to 3.0 kHz | median 1.8 kHz |
+| onset strength at a picture cut | 18.6 times baseline | 1.18 times |
+| loudness range | 3.6 to 4.2 LU | median 5.8 LU |
+| first second against the body | -0.2 to +1.4 LU | median -1.9 LU, often far quieter |
+| density at 90 % of the length | about 0.5 onsets per second | 3.4 per second |
+
+Causes in the skill: the golden rule "every visual event has a sound" (so every cut was slammed), "silence is the strongest hit" (so every film had one dead gap, placed by the same form at the same frame), a mastering chain that hit -14.0 LUFS exactly, a grid that every effect snapped to, bright hats and risers, a long quiet end card, and a synthesizer whose effects were all the same size: every sound rang about ten times too long, every tonal effect was a pure sine, the impact was 95 percent sub (nearly silent on a phone), and seven different cue names played the same blip (`sfx/ANALYSIS.md`, section 5).
+
+What changed:
+
+- `sound.md` became a practical manual: a vocabulary of sound types with measured targets, layering recipes, material and size, sync tables at 30 and 60 fps with the ITU and EBU tolerances, a hierarchy (hero, support, texture, none) in place of "every event has a sound", variation with numbers, dips in place of dead air, a dynamic arc that moves between films, loudness per destination, small speakers, a worked 40 s plan, and the checks every film must pass ("Why AI films sound the same").
+- `music.md`: the contract gained pulse (about one film in three beatless) and shape (dips and the loudest moment placed differently from every earlier film), the whole film distance and shared transient checks, humanising the score, and a darker tonal balance.
+- `sfx/`: a CC0 library of 1126 sounds with measurements and contact sheets, used as the reference for what designed sounds look like in numbers and, when a film opts in, as a source of samples (`rights.md`).
+- The audio kit was reworked alongside (`templates/kit/audio/CHANGES.txt`): `sfx.py` rewritten with one effect per job and seven characters, every effect inside the library's measured ranges on 665 of 686 measures; cue `weight` (hero, support, ambient) and `cut`; `vary.py` pools so no sound plays the same way twice and no two films share a transient; `samples.py` and the `samples` block for CC0 library sounds; `["dip"]` sections and automatic dips in place of dead gaps; `"beat": false`; a soft opening; a master gain staged so it no longer squashes the range, with the tone shelved toward a 1.8 kHz centroid and 4 kHz rolloff; and `fingerprint.py` with `filmstats.py` and `pro_stats.json` measuring every film against the professional range and the registry (profile distance at least 2.67, shared transients at most 10 percent).
+- Two findings from that rework: a cut on a bar downbeat measures 3 to 9 times baseline from the music alone, so only structural cuts sit on downbeats; and a 0.57 s gap before the hero cut made it read 27 times baseline, so the gap is now about an eighth of a bar (about 0.28 s).
+- `sound-research.md` holds the evidence, so each rule can be traced to its source.
+
+The lesson: "different genre and tempo" is not enough. A film can pass a music fingerprint and still sound like the last one, because the sameness lives in how sound is placed, mixed and mastered. Measure the whole soundtrack against every earlier film and against the professional range.
