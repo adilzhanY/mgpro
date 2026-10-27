@@ -135,3 +135,30 @@ What changed:
 - `sound-research.md` holds the evidence, so each rule can be traced to its source.
 
 The lesson: "different genre and tempo" is not enough. A film can pass a music fingerprint and still sound like the last one, because the sameness lives in how sound is placed, mixed and mastered. Measure the whole soundtrack against every earlier film and against the professional range.
+
+# Enogon (desktop and web, light technical drawing brand, AI, German, Oct 2026)
+
+A 40.8 s film for Enogon (enogon.com): an energy consultant uploads a floor plan, the AI recognises walls, doors and rooms, the storeys stack into a 3D model, one click exports it. The first film made with mgpro 2.0.0 (the vizavi merge, the sound research, the reworked kit). The user chose no length ("30 is too fast, 60 too slow"); 40.8 s carried seven scenes with every line readable and no hold over about 5 s. Its whole code is in `templates/examples/enogon/`.
+
+## Decisions that held
+
+- **One object, one continuous camera.** A sheet of paper becomes a building, the building becomes the logo cube. No cut between places: one camera from top down through a 40 degree tilt, an orbit, a push to one wall, a pull back, and a dolly zoom (fov 30 to 8 at a constant apparent size) that flattens the perspective house into the isometric logo.
+- **The brand's own drawing language instead of an AI glow.** Enogon's site and app are technical drawings: black hairlines, flat apricot and Türkis fills, mono labels, dimension lines with 45 degree ticks, hatched roofs, sharp corners. The AI was drawn as a draftsman (dashed construction lines first, then apricot walls laid along a ruler with a crosshair reporting the wall id and length), not with the AI gradient Bauwerk used. The film looks like the product, and different from Bauwerk though both are building tools.
+- **The product's own copy and data.** The site's headline "Adresse und Grundrisse rein, CAD-Modell raus. In 10 Minuten." became the film's spine ("Grundriss rein." to "CAD-Modell raus."); "Anklicken, anpassen, fertig." is the site's line; the example building (Lichtpausweg 7, 12,40 m, AW 008 at 0,36 m and 2,87 m) is the site's. The only speed claim is the product's own, on the end card.
+- **The logo is a box in the model's colours.** The 3D faces are coloured by direction exactly like the logo cube (top apricot, east Türkis, south white), so the house can fold into the cube and the cube hands over to the flat logo.
+- **Score**: `cinematic_pulse` at 102.86 BPM in E flat lydian, a 16th note string ostinato like a pen on a ruler, two hero cues only (the roof landing and the logo), an eighth of a bar dip before the roof. It passed every `fingerprint.py` check on the first render: profile distance 3.9 to 5.2 to every earlier film, 0 percent shared transients, centroid 1355 Hz, LRA 7.7 LU, opening -2.4 LU, rise at cuts 2.87x.
+
+## Bugs and their fixes
+
+| What was seen | Cause | Fix |
+|---|---|---|
+| White facades rendered grey (255 became 226), Türkis greyed | react three fiber tone maps by default (ACES) | `<ThreeCanvas flat ...>`: no tone mapping, flat brand colours come out exact |
+| Ink lines along wall bands (at sill and head height) when using `EdgesGeometry` | walls with real openings are built as bands (0 to sill, sill to head, head to top) and the band seams are edges | draw the ink lines analytically (outlines, corners, opening rectangles) as `LineSegments2` fat lines, and push the faces back with `polygonOffset` so the lines win the depth test |
+| The dragged file card grew into a blank sheet for 0.7 s before the drawing appeared | the scan lived in the ground layer, which only matched the sheet once it had landed | put the scan inside the paper element itself, so it grows with the card |
+| The plan's apricot walls stayed on the ground and showed under the end cube | the plan layer had no exit | every layer gets an exit when its job is done (here, once the 3D walls cover it) |
+| "Räume." appeared just as the title left | the drafting events ran to the end of their section | lay out the events backwards from the title's exit; give the last word at least a second |
+| A storey falling from 7.5 m passed through the title | a big drop height on a high camera | 4.2 m; check titles against everything that moves into the top third |
+| The 3D cube and the flat logo did not line up at the hand over | the logo was placed by hand | project the cube's corners at the swap frame (`cubeRect.ts`), size the SVG to that box, and grow the 3D ink width to the logo's stroke at that size (4.01 / 123 of its height) |
+| Picture and sound could drift | event frames were computed in TypeScript and would have been copied by hand into `cues.py` | `scripts/events.ts` (run with `npx tsx`) writes every event frame from the picture's own code to `src/events.json`; `cues.py` reads it |
+| The camera stopped dead at every keyframe | eased segments between keys | monotone cubic interpolation (Fritsch and Carlson) through the keys: continuous velocity, no overshoot (`timeline.ts`, `smooth`) |
+| The title and the building fought in the edit and model shots | one camera target for both the hero and the copy | frame per scene from stills: raise the target to push the building down, shift it sideways away from the copy column |

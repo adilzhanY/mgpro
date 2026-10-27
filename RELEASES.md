@@ -20,6 +20,16 @@ To see what changed between two versions: `git diff v1.0.0 v2.0.0 --stat`. To go
 
 Every film records the skill version it was made with in its `SCRIPT.md` header and in `music/registry.json` (`"mgpro": "X.Y.Z"`), so a later review knows which rules the film followed.
 
+## 2.0.0 (2026-10-27)
+
+A major release: the way films are made changed in three places.
+
+- **vizavi-motion merged** (its v1.6.1, translated from Russian, every item mapped in `references/vizavi-map.md`). Direction before code: one thread and 3 to 5 options for every scene (`storyboard.md`). The first build is a draft: a mandatory review that checks the decoded export (`review.md`). A camera that keeps moving through depth, motion blur, depth of field and weight (`craft.md`). New references for 3D models, generated images, reference videos and style registries.
+- **Sound rebuilt from research.** A deep research run (five researchers, 129 professional films measured with their audio, a 1126 sound CC0 library analysed) showed the first three films were clones of each other. `sound.md` is now a manual with measured targets, a hierarchy of cue weights (hero, support, ambient) in place of "every visual event has a sound", dips in place of dead gaps, sync tolerances, loudness per destination, and the checks every film must pass. The evidence is in `research/` and `sound-research.md`.
+- **The audio kit reworked.** One effect per job in seven characters, all measured inside the library's ranges; variation pools so no sound repeats; optional CC0 samples; automatic dips, a soft opening, a beatless option, humanised timing, a darker master; `fingerprint.py` checks every film against the professional range and against every earlier film (profile distance at least 2.67, shared transients at most 10 percent).
+- **Versioning**: `VERSION`, this file, git tags, the version in `SKILL.md` and in every film's script and registry entry.
+- **Enogon**, the first film made with this version, added as `templates/examples/enogon/` with its lessons (flat tone mapping for flat brands, analytic ink lines for walls with openings, an exact 3D to flat logo hand over, picture frames exported for the cue list, monotone camera keys).
+
 ## 1.0.0 (2026-10-27)
 
 Baseline before versioning: the skill as it was after Bauwerk, torq and Sendoku. Remotion and three.js pipeline, the synthesized score engine with 21 genres, the music registry and fingerprint, the sound recipes, destinations, intake, lessons.

@@ -24,7 +24,7 @@ A standalone Remotion 4 project: copy the folder to `~/dev/<product>-video`, `np
 | `audio/fingerprint.py` | checks the score against every earlier film in `music/registry.json` |
 | `prep/xcursor.py` | extract a Linux Xcursor theme to PNGs and hotspots |
 
-## `examples/`: two finished films
+## `examples/`: three finished films
 
 Read the one closest to the brief, copy the scenes that fit, rename the product specifics.
 
@@ -32,5 +32,6 @@ Read the one closest to the brief, copy the scenes that fit, rename the product 
 |---|---|---|
 | `examples/bauwerk/` | desktop 3D building editor with AI, light brand (navy, IBM Plex Sans, Lucide) | floating search with typing, map dive, a real city rising (LoD2 plus OSM, `prep/lod2_osm_city.py`), corner pinned plan with AI tracing, facade scan and detection, live team chat, slider and toggle, energy class roll, report, end card with URL; synth in G major with 37 effects. Config shows how to alias the app's own code and three.js. |
 | `examples/torq/` | Android workout tracker with a strength rank, dark brand (near black, lime, Space Grotesk, Tabler) | 3D barbell with slamming plates and a rush into a shape match cut (`BarAct`), set rows and a rest timer with taps (`LogAct`), a particle distribution from real quantiles on canvas (`EngineAct`), an extruded 3D medal forged through tier metals with bloom, gap and drop (`Medal`, `ForgeAct`), 3D to 2D handoff into a leaderboard with an overtake, a push notification, week dots (`FriendsAct`, `Badge`), a line chart with a riding head and a counter tied to it (`PayoffAct`), a logo built from its own paths (`EndAct`); synth in A minor. |
+| `examples/enogon/` | web app that turns floor plans into 3D CAD models, light technical drawing brand (paper, ink, apricot, Türkis, Inter Tight, IBM Plex Mono, Tektur wordmark), German | upload by drag and drop into a drop zone, the scan growing out of the card (`PlanLayer.tsx`), an AI draftsman laying walls with a crosshair, doors swinging, rooms flooding, counters (`Overlay.tsx`), walls with real openings and analytic ink lines (`geo.ts`, `Scene3D.tsx`), storeys landing, a roof, dimension lines, a property card with a field edit, an Export button with a fill, a house folding into the isometric logo cube by a dolly zoom with an exact hand over to the flat SVG logo (`cubeRect.ts`), monotone camera keys (`timeline.ts`), picture frames exported for the cue list (`scripts/events.ts`); score in `cinematic_pulse` with cue weights. Its music is taken. |
 
 Each example has its `SCRIPT.md` (the per second script, the format to follow), `audio/cues.py` and `audio/synth.py`. Their music is taken (see `music/registry.json`): read the synths for mixing ideas, never start a new score from them.

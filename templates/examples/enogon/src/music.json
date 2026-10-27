@@ -1,0 +1,131 @@
+{
+ "film": "enogon",
+ "genre": "cinematic_pulse",
+ "bpm": 102.86,
+ "key": "Eb",
+ "mode": "lydian",
+ "mood": "wonder",
+ "seed": 1702,
+ "length": 40.83,
+ "character": "paper",
+ "signature": "a 16th note string ostinato like a pen running along a ruler, a four note mallet hook that becomes the logo sting, taiko only when the roof lands",
+ "form": [
+  {
+   "name": "open",
+   "bars": 2,
+   "energy": 0.35,
+   "parts": [
+    "chords",
+    "pad"
+   ]
+  },
+  {
+   "name": "scan",
+   "bars": 3,
+   "energy": 0.55,
+   "parts": [
+    "chords",
+    "pad",
+    "bass",
+    "hat"
+   ]
+  },
+  {
+   "name": "rise",
+   "bars": 3.375,
+   "energy": 0.75,
+   "parts": [
+    "chords",
+    "pad",
+    "bass",
+    "tom",
+    "hook_sparse"
+   ]
+  },
+  {
+   "name": "dip",
+   "bars": 0.125,
+   "energy": 0.0,
+   "parts": [
+    "dip"
+   ]
+  },
+  {
+   "name": "model",
+   "bars": 2.5,
+   "energy": 1.0,
+   "hero": true,
+   "parts": [
+    "drums",
+    "bass",
+    "chords",
+    "pad",
+    "hook",
+    "crash"
+   ]
+  },
+  {
+   "name": "edit",
+   "bars": 2,
+   "energy": 0.6,
+   "parts": [
+    "chords",
+    "pad",
+    "bass",
+    "hook_sparse",
+    "hat"
+   ]
+  },
+  {
+   "name": "export",
+   "bars": 2,
+   "energy": 0.8,
+   "parts": [
+    "chords",
+    "pad",
+    "bass",
+    "tom",
+    "hat",
+    "fill"
+   ]
+  },
+  {
+   "name": "end",
+   "bars": 2.5,
+   "energy": 0.45,
+   "parts": [
+    "pad",
+    "hook",
+    "bass"
+   ]
+  }
+ ],
+ "beat": true,
+ "humanize_ms": 12,
+ "opening": "soft",
+ "dips": "auto",
+ "lra": 6.0,
+ "tone": {
+  "centroid": 1800,
+  "rolloff": 4000
+ },
+ "samples": {
+  "enabled": false,
+  "jobs": [],
+  "layer": []
+ },
+ "palette": {
+  "keys": "piano",
+  "pad": "strings",
+  "lead": "mallet",
+  "taiko": "taiko",
+  "tom": "tom",
+  "hat": "closed"
+ },
+ "hook": {
+  "seed": 11,
+  "contour": "rise",
+  "notes": 4,
+  "low": 70
+ }
+}
