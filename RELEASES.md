@@ -11,7 +11,7 @@ The skill is versioned like software. The current version is in `VERSION`, every
 Steps for every release:
 
 1. Make the change. Check it: `grep -rnP "\x{2014}|\x{2013}" . --include=*.md` finds no em or en dash, and the kit still builds if you touched it.
-2. Bump `VERSION`.
+2. Bump `VERSION` and the `metadata.version` line at the top of `SKILL.md`.
 3. Add an entry at the top of this file: the version, the date, and a few lines on what changed and why (which film or which review taught it).
 4. Commit with a one line message, tag and push: `git commit -am "mgpro X.Y.Z: <what>" && git tag -a vX.Y.Z -m "<what>" && git push --follow-tags`.
 5. Mirror the desktop copy: `arch-config-push "mgpro X.Y.Z"`.
