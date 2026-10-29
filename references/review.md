@@ -21,6 +21,51 @@ Treat the first full render as an internal, unfinished draft. Never hand it over
 - The format, length, frame rate, silence or offline rules and every other explicit requirement of the brief and the destination are met.
 - Everything in the quality checklist in `SKILL.md`.
 
+## Self check: the failures the user has named
+
+Every review the user gives adds lines here (`lessons.md`). Run the whole list on every film, on the draft and again on the decoded final file, and write each result in `REVIEW.md`. A line passes only with the measurement or the frames named; "looks fine" is not a result. Calibrated on the first Enogon film, which failed most of them.
+
+**1. Audio holes.** No window where the sound drops more than about 6 dB under its own surroundings for 100 ms or more, unless it is a listed, arranged breath (on the grid after a cadence or a hit, a bed or a tail under it, resolving within one beat to one bar), and true silence only 100 to 300 ms right before a hit (`sound.md`, section 9). `music.json` has `"dips": 0` unless `score.py` already makes arranged breaths. Measure the rendered mix (or the audio of the final MP4):
+
+```python
+# python holes.py public/film.wav : every window 6 dB or more under its surroundings for 100 ms or longer
+import sys, numpy as np, soundfile as sf
+x, sr = sf.read(sys.argv[1], always_2d=True); x = x.mean(1)
+w = int(0.05 * sr)                                    # 50 ms windows
+db = 10 * np.log10(np.array([np.mean(x[i:i + w] ** 2) for i in range(0, len(x) - w, w)]) + 1e-12)
+ctx = np.array([np.median(db[max(0, i - 60):i + 60]) for i in range(len(db))])   # the 3 s around it
+low = db < ctx - 6
+i = 0
+while i < len(low):
+    j = i
+    while j < len(low) and low[j]: j += 1
+    if j - i >= 2 and i * 0.05 > 0.5 and j * 0.05 < len(x) / sr - 1.0:   # skip the head and the tail
+        print(f"{i * 0.05:6.2f} to {j * 0.05:6.2f} s  {db[i:j].min() - ctx[i]:+.0f} dB")
+    i = max(j, i + 1)
+```
+
+On the first Enogon film it prints seven windows, five of them 20 to 29 dB deep (3.15, 6.65, 13.7, 18.85 to 19.8 and 35.7 s): the automatic dips the user heard as the sound dropping out. Every line it prints must match a listed breath in the sound plan, or be fixed.
+
+**2. Holds over 2 s.** No static hero for more than about 2 s, a visible change every 1 to 3 s, the product or its effect in the first 2 s (`craft.md`, Pacing). Find candidates with ffmpeg's freeze detector at a tolerant threshold:
+
+```bash
+ffmpeg -hide_banner -i out/film.mp4 -vf "scale=480:-1,freezedetect=n=-30dB:d=2" -map 0:v:0 -f null - 2>&1 | grep -o "freeze_[a-z]*: [0-9.]*" | paste - - -
+```
+
+Each interval it prints is a candidate, not a verdict: look at a dense run of frames across it and pass it only if something new keeps happening (a line drawing on, a new element, a change of state). A camera drift over an unchanged hero does not count. On the first Enogon film it flags 18.7 to 23.8 s, the roof and the building the user found shown too long, and the opening 8.5 s. The end card hold of 1.5 to 3 s is the one allowed hold. Scene detection (`select='gt(scene,0.12)'`) misses changes inside a continuous camera move, so it cannot replace this for one shot films.
+
+**3. Pauses in motion.** Nothing in flight stops before it lands: no flat run in a falling or travelling object's position between the start of its move and its contact frame. Check in the code (no stop with a `leave` inside a fall, no keyframe hold between the lift and the landing, no picture waiting for a music cue) and in frames (sample the object's projected position every frame across the move; 6 or more frames with no movement before contact fail). The Enogon roof hung for about 1.1 s before landing.
+
+**4. Cursor fades.** The cursor never fades in or out in place: `grep -n "visible\|opacity" src/Cursor.tsx src/cursorTrack.ts` finds no visibility fade on the main cursor; its first and last stops lie outside the frame; every entry and exit crosses a frame edge. Moves vary (at least three tempos, arcs changing side and amount, durations following distance), every click has a target that answers on the same frame, and the visible arrow is about 7 percent of the frame width (`interaction.md`, How it moves).
+
+**5. Crossfade transitions.** No frame shows two scenes or two objects at partial opacity at the same time: no crossfade between scenes, no see-through morph, no 3D material made transparent for a hand over. Grep each transition's code for `opacity`, `transparent: true` and `mix(` on materials or layers that overlap in time; then step through every frame of each transition and of the logo resolve. The logo resolve follows `logo-resolve.md` (a clean frame before it, one opaque decelerating move, the sonic accent on the landing, a 1.5 to 3 s hold). The first Enogon film's house to cube x-ray failed this.
+
+**6. Identical sounds across films.** For every cue job, write its source (a sample file and pack, or a synth recipe and character) in the sound plan and compare it with the last film's registry entry: no hero or support job from the same source as the last film. `fingerprint.py --against` the registry passes (shared transients at most 10 percent), and the instruments come from the sampler (`"instruments": "samples"`) with recorded effects first (`sound.md`, section 4b). The first Enogon film's synthesized whoosh and reverse swell at 12 to 13 s sounded like the earlier films, though they passed the transient check.
+
+**7. Composed to the picture.** The hit points sit on downbeats (or a meter change catches them), the motif is restated at the logo with its last note on the landing frame, at most one lift or one drop per 30 s, energy built by texture, not level (`composition.md`, section 10).
+
+**8. Length from content.** The length is the sum of what the story needs, not a round number filled; no scene is stretched to reach a planned length (`craft.md`, Pacing).
+
 ## Fix, recheck, finish
 
 - Fix the cause, not the symptom. Re-view each changed range together with its neighbouring phases, then the whole film again.

@@ -6,6 +6,8 @@ The cause was in this skill: a fixed 120 BPM grid, one arrangement with fixed fr
 
 Later the first three films were measured against 129 professional motion graphics films (`sound-research.md`). They were not wrong on any single number, but they were the same film three times: 120.2 BPM each, -14.0 to -14.2 LUFS, the one gap at 45.8 percent of the length in all three, profile distances of 0.9 to 1.6 where professional films by different makers sit a median 4.1 apart, and 42 percent of torq's and Sendoku's strong transients the same sound. They were also more on the grid, brighter and less dynamic than professional films, and all had a beat where 29 percent of professional films have none. The contract below now covers those too; the effects side is in `sound.md`.
 
+Then the Enogon film (mgpro 2.0.0) passed every one of these measurements, and the user still heard it as AI music: slow, with holes where the automatic dips pulled the level down, and with synthesized sounds that recalled the earlier films. Distinct is not the same as well written or real. How to write the score from the picture (timing first, the motif, harmony, groove, building by texture, the ending on the logo frame) is now `composition.md`; how to make it sound performed and recorded (samples first, round robins, systematic timing, one shared room) is `sound.md`, section 4b; and contrast is arranged, never a gain hole (`sound.md`, section 9).
+
 ## The contract
 
 A new score must differ from EVERY film in `music/registry.json` in all of these:
@@ -17,7 +19,7 @@ A new score must differ from EVERY film in `music/registry.json` in all of these
 5. **Form.** The big moment (drop, reveal, switch) at a different place, or a different kind of form altogether.
 6. **Signature.** One sound nobody else has, ideally taken from the product (see below).
 7. **Pulse.** About one film in three has no steady beat (the beatless option below). If the last two films in the registry both had one, this film is beatless unless the brief clearly needs a groove; say which in the reply.
-8. **Shape.** The main dip and the loudest moment sit at different places in the film from every earlier film (`sound.md`, sections 9 and 10), and the ending is chosen, not the same tail again.
+8. **Shape.** The main breath and the loudest moment sit at different places in the film from every earlier film (`sound.md`, sections 9 and 10), and the ending is chosen, not the same tail again.
 
 Then it must pass the measurement: `audio/fingerprint.py public/film.wav --bpm <bpm> --against ~/.claude/skills/mgpro/music/registry.json` exits 0 (groove under 0.85, harmony under 0.97, palette under 0.70, form shape under 0.70 against every earlier film). If it fails, change the groove, tempo, palette or form, not the thresholds.
 
@@ -36,7 +38,7 @@ Decide these before the script, because the form decides where the picture cuts.
 | Field | What it is | How to decide |
 |---|---|---|
 | genre | one of `grooves.GENRES` (or two for a beat switch) | brand traits table below, minus what the registry has used |
-| bpm | from the genre's `tempos` (whole frames per beat at 60 fps) | the picture's energy; faster tunes stick better (Jakubowski 2016), but match the cut rate |
+| bpm | from the genre's `tempos` (whole frames per beat at 60 fps) | from the cut's hit points first (`composition.md`, section 1), then the picture's energy; faster tunes stick better (Jakubowski 2016) |
 | key, mode | tonic and one of `theory.MODES` | the mood table below; the product's own UI sounds' key wins if it has any |
 | mood, progression | a `theory.PROGRESSIONS` mood, or your own numerals | what the viewer should feel at the drop |
 | palette | role to instrument kind (kick, snare, hat, bass, keys, pad, lead, plus genre roles) | genre default, then change at least two roles so it is this film's |
@@ -46,13 +48,14 @@ Decide these before the script, because the form decides where the picture cuts.
 | character | sfx character: glass, wood, metal, plastic, paper, digital, soft | what the interface is made of |
 | beat | true (default) or false (the beatless option) | the contract's pulse rule |
 | opening, opening_lu, head | `"soft"` (default, the first second about 2 LU under the whole) or `"cold"`; the soft target in LU; silence before the first sound | a cold open form only gets `"cold"` |
-| dips, dip_db | `"auto"` (default), a list of `{"at": "drop"}` or `{"bar": 6.5, "len": 0.3, "main": false}`, or 0; depth (default -24) | see Forms and `sound.md` section 9 |
+| dips, dip_db | set `0`: no automatic dips (the 2.0.0 code still defaults to `"auto"` at -24 dB, which made the Enogon holes); breaths are written as thin form sections | `sound.md` section 9 |
+| instruments, samples_map | `"samples"`: every part the sampler map covers is played by recorded CC0 instruments in a convolved room, the rest stays synth; optional per role overrides such as `{"keys:piano": "felt"}` | always `"samples"` unless the library is missing (`sound.md` section 4b) |
 | lra | target loudness range (default 6.0) | 5 to 11; wider for calm and cinematic films |
 | tone, bass_harmonics | the master's tone target (default centroid 1800, rolloff 4000; `false` to keep the mix's own); low end harmonics for small speakers (default 0.3) | see Tonal balance |
 | humanize_ms | median timing offset of music onsets (default 12) | see Humanising the score |
 | bed, bed_rate, keep_alive | quiet off grid grains between the hits (default 0.5, beatless 1.5; 7 per second, beatless 10); the lightest part kept in drumless bars between 55 and 85 percent (default true) | leave the defaults unless the measurement says otherwise |
 | pool, fx_level | effect takes per sound (default 4); effects bus level (default 0.5) | |
-| samples | `{"enabled": false, "jobs": [...], "layer": [...]}` | `rights.md` and `sound.md` section 4 |
+| samples | `{"enabled": true, "jobs": "all", "layer": [...]}` for recorded effects (the code's default is still `false`) | `rights.md` and `sound.md` sections 4 and 4b |
 | form | sections: name, bars (fractions allowed), energy, parts | see Forms; name sections after the acts |
 | seed | any number | a new one per film, so humanising and noise differ |
 
@@ -139,7 +142,7 @@ Make it once, in the score, and give it the hook or the backbeat.
 
 ## Hooks
 
-The hook is 3 to 6 notes in one bar, played as a call and answered (`theory.motif` and `theory.answer`). From the earworm research (Jakubowski et al. 2016): a common overall contour (rise then fall is the commonest), made memorable by one unusual interval or more repeated notes than usual, at a brisk tempo. So:
+The hook is 3 to 6 notes in one bar, played as a call and answered (`theory.motif` and `theory.answer`); it is the film's motif (2 to 5 notes, `composition.md`, section 3) stated twice, developed through the film and restated at the logo. From the earworm research (Jakubowski et al. 2016): a common overall contour (rise then fall is the commonest), made memorable by one unusual interval or more repeated notes than usual, at a brisk tempo. So:
 
 - Follow a contour mostly by step; break it once with a leap of a 4th to a 6th.
 - End the call open (not on the tonic) and the answer closed (on the tonic).
@@ -154,7 +157,7 @@ The form is the order of energy. The picture's acts are named after its sections
 
 | Form | Shape | Use when |
 |---|---|---|
-| spine | hook, magic moment (half time), build, a dip, drop, stop, payoff, end card | one big reveal in the middle; used by the first four films with the gap at 45.8 percent every time, so move it or pick another |
+| spine | hook, magic moment (half time), build, a breath, drop, stop, payoff, end card | one big reveal in the middle; used by the first four films with the gap at 45.8 percent every time, so move it or pick another |
 | beatless | swells and phrases with no kick: an opening breath, textures under the working scenes, a swell into the reveal, one impact, a ringing end | calm, premium, reflective brands; one film in three |
 | cold open | starts at full energy on frame 0 (`"opening": "cold"`, and `--cold-open` for the fingerprint), breaks down, rebuilds to the end card | the product's best moment can open the film |
 | slow burn | one long crescendo, no drop; every section adds a part; the end card is the peak | calm brands, craft, a single continuous camera move |
@@ -166,7 +169,7 @@ The form is the order of energy. The picture's acts are named after its sections
 
 Parts in a section: drum part names from the genre (`kick`, `snare`, `hat`, `shaker`, ...), `drums` for all of them, `-hat` to leave one out, `bass`, `chords`, `pad`, `hook`, `hook_sparse` (every other bar), `fill` (snare roll in the last beat), `crash` (on the downbeat), `silence`.
 
-Energy (0 to 1) scales levels and filters. Before the biggest moment, a **dip** works in almost every form: a section with `"parts": ["dip"]` keeps the previous section playing 24 dB down (a tail or a pad stays alive, not dead air) and the next section comes back about 9 dB louder, the first hit 20 to 70 ms after. Keep that gap near an eighth of a bar (`"bars": 0.125`, about 0.28 s at 105 BPM): a 0.57 s gap made the hero cut measure 27 times its baseline. The `silence` part (true silence) is for at most one or two moments per film; 71 percent of professional films have no near silence at all. For the jump to work the section before the dip must be quieter than the one after it; the engine slides the bar before the main dip down 5 to 8 dB. Beyond the dip sections, `"dips": "auto"` (the default) adds a breath in the opening, one before the end card, one before the loudest section and more at bar lines, about one per 7 s, off cuts and never at 45.8 percent; `dip_db` sets the depth (default -24). Where dips fall and why is in `sound.md`, section 9.
+Energy (0 to 1) scales levels and filters, but contrast comes from the parts, not the level. Before the biggest moment, a **breath** works in almost every form: a short section whose `parts` keep only something sustained (`["pad"]`, or `["chords", "pad"]`) so a tail or a held chord stays alive, then the next section comes back with the full arrangement, the first hit 20 to 70 ms after. Keep that breath near an eighth of a bar (`"bars": 0.125`, about 0.28 s at 105 BPM): a 0.57 s gap made the hero cut measure 27 times its baseline. For the return to feel big, the section before the breath must be thinner than the one after (fewer parts, closed hats, the bass out), never a fader moved down. The `silence` part (true silence) is for at most one or two moments per film, 100 to 300 ms right before a hit; 71 percent of professional films have no near silence at all. Set `"dips": 0`: the 2.0.0 engine's automatic dips (`"auto"`, about one per 7 s at -24 dB on the whole mix after the reverbs, and a 5 to 8 dB slide before the main one) are the gain holes the Enogon review heard. Why, and what the kit should do instead, is in `sound.md`, section 9. At most one lift or one drop per 30 s (`composition.md`, section 7).
 
 Mark the section that gets the crash with `"hero": true` (by default only the highest energy section); the crash now plays only there.
 
@@ -175,7 +178,7 @@ Mark the section that gets the crash with `"hero": true` (by default only the hi
 - The music needs a motif or groove, development, contrast and an ending. A set of whooshes and hits does not replace a composition, and a score that never changes ignores the edit.
 - Sound and picture come from the same events (`music.json` sections and `cues.json`). After a speed ramp or a retimed shot, recompute the accents; never change the tempo or pitch by accident.
 - Tie some cuts, reveals and ends of moves to expressive accents of the real music (a featured note, a hit, a change of phrase or harmony, a pause, the return of the rhythm), not every cut to every beat. Editing ranks rhythm third, behind emotion and story (Murch: rhythm is 10 percent of a cut's value), so meaning, reading time and a voice beat the beat. The accent map in `sound.md`, section 6, checks the chosen points against the rendered mix.
-- How the music is made is free in principle; this skill synthesizes it with the kit because that keeps it original, exact and repeatable. Do not rebuild a stack the user chose. VidIQ came up as a possible optional source of music or voice for a future task; it is not a dependency, not assumed free, and no voice was chosen.
+- How the music is made is free in principle; this skill writes it with the kit because that keeps it original, exact and repeatable, and has it performed by recorded CC0 instruments through the sampler (`"instruments": "samples"`), with synthesis as the fallback and for the signature sound (`sound.md`, section 4b). Do not rebuild a stack the user chose. VidIQ came up as a possible optional source of music or voice for a future task; it is not a dependency, not assumed free, and no voice was chosen.
 - Custom scoring fits a film with an arc and hit moments; a single mood bed fits only a short, flat piece. Avoid temp tracks ("demo love" is hard to break), and avoid the stock "life is awesome" signals (corporate ukulele, handclaps, the uplifting pluck): if the brief is "upbeat", get it from rhythm and harmony, not from the stock instrument.
 
 ## Humanising the score
@@ -184,8 +187,10 @@ Professional onsets sit a median 0.105 of a 16th note off the tracked grid (abou
 
 - Keep downbeats and structural hits exact.
 - Vary velocity first: downbeats a little higher, offbeats lower, hats the most, kick and snare only slightly. Identical velocity and identical samples read as robotic more than grid timing does.
-- Loosen timing late rather than early, more on hats, shakers and percussion than on kick and snare. The kit does it with `humanize_ms` (default 12, the median offset of music onsets, close to the professional 13 ms at 120 BPM; keep it under about 15, where listeners start to rate grooves lower). Each part takes a share of it (`HUMANIZE` in `score.py`: kick 0.3, snare 0.55, hat and percussion 1.0, bass 0.45, chords 0.8, hook 0.7), the bar's kick downbeat stays exact, and velocity spreads by 6 percent (`grooves.hits(..., humanize, rng, lock, late, vel)`). A swung genre gets its swing from the genre's own feel, not from random jitter.
+- Timing is systematic, not random (`sound.md`, section 4b, Performance): real players repeat their deviations bar to bar and shape them to the phrase (pushes of 5 to 15 ms early on phrase peaks and late into cadences), while ostinatos, arpeggios and the pulse stay locked, and listeners rate quantized grooves as well as or better than large random deviations. The kit's `humanize_ms` draws an independent offset per note, which is the weaker half: keep it at about 6 or below for pulse parts (a 3 to 6 ms offset only breaks sample identity) and put the feel in velocity contours and phrase pushes, written in `score.py`'s per film parts. Loosen late rather than early, more on hats, shakers and percussion than on kick and snare (default 12, the median offset of music onsets; never above about 15, where listeners start to rate grooves lower). Each part takes a share of it (`HUMANIZE` in `score.py`: kick 0.3, snare 0.55, hat and percussion 1.0, bass 0.45, chords 0.8, hook 0.7), the bar's kick downbeat stays exact, and velocity spreads by 6 percent (`grooves.hits(..., humanize, rng, lock, late, vel)`). A swung genre gets its swing from the genre's own feel, not from random jitter.
 - Most of the professional off grid share comes from effects that follow the picture instead of the bar (`sound.md`, section 8). With them, 20 to 40 percent of the film's onsets end up off the 16th grid without any drum sounding sloppy.
+- Velocity in a shape, not jitter: a spread of at least 20 points that drifts up over four bars and back down; with the sampler, velocity also changes the tone (velocity layers), so test velocity 40 against 110.
+- Round robins: 6 to 8 alternates on anything repeated faster than about 4 per second; the sampler draws them from a bag that never repeats a take twice in a row.
 - Change parts over time: drop the kick for a section, use half time, let a part enter late. Generators that flatten rhythm, timbre and dynamics are what makes AI music separable from human music on measured features alone (AIES 2026).
 
 ## Tonal balance
@@ -204,7 +209,8 @@ The first films were bright: median spectral centroid 2.3 to 3.0 kHz against a p
 | `theory.py` | keys, modes, chords, voice leading, progressions by mood, Euclidean rhythms, motif and answer writers |
 | `sfx.py` | one effect per job in the film's key and one of seven characters: tap, click, tick, blip, pop, text, toggle, card, chip, land, impact, boom, swish, whoosh, transition, panel, success, error, tier, logo, riser, reverse swell, sub drop, stutter, tape stop, texture (`sound.md` section 3) |
 | `vary.py` | `Vary(film_seed, pool)`: a pool of takes per effect, a shuffled bag with no immediate repeat, pitch, level and loose start jitter; `python vary.py` self tests |
-| `samples.py` | CC0 library sounds for a film that opts in (the `samples` block); copies them into `public/sfx/` and writes `ASSETS.txt`; `python audio/samples.py` lists each job's files |
+| `samples.py` | CC0 library sounds for effects (the `samples` block); copies them into `public/sfx/` and writes `ASSETS.txt`; `python audio/samples.py` lists each job's files |
+| `sampler.py`, `sampler_map.json`, `fetch_instruments.sh` | recorded CC0 instruments for the score (`"instruments": "samples"`): an SFZ player with velocity layers, round robins, release samples, pedal and a convolution room; the library is fetched once outside the skill (`sound.md`, section 4b); `sampler.py --list`, `--demo piano` |
 | `score.py` | the engine (`score.py [--root FILM_DIR]`): reads music.json and cues.json, plays the form, plans the dips (`plan_dips`), places each cue by its job (`JOBS`, `ALIASES`) and weight, mixes, masters, writes public/film.wav and prints loudness, LRA, opening, centroid, rolloff, grid offset, pulse, late density, planned and measured dips and RMS per section |
 | `demo.py` | 8 bar sketches of any genre through the full chain (`demo.py <genre> [--beatless]`), or a 30 s film on the kit's example form with a sample cue list (`demo.py <genre> --film [--beatless --key --mode --bpm --seed]`, into `out/demo-film-<genre>/`) |
 | `fingerprint.py` | the distinctness check against the registry and the professional range checks (`--checks` without a registry; `--build-stats ~/dev/mgpro-research/films` rebuilds `pro_stats.json`) |
@@ -215,10 +221,11 @@ The first films were bright: median spectral centroid 2.3 to 3.0 kHz against a p
 
 ## Checking without ears
 
-1. `score.py` prints integrated loudness (the destination's target, `sound.md` section 13), true peak (at or under -1 dBTP), LRA, the opening, centroid and rolloff (aim near 1.8 kHz and 4 kHz, see Tonal balance), grid offset, pulse, density at 75 to 85 percent, the planned and measured dips, and RMS per section. A dip section reads about -30 dB RMS, not -50 (only a true `silence` part reads near -50); the section after the main dip about 9 dB above the slid down bar before it.
+1. `score.py` prints integrated loudness (the destination's target, `sound.md` section 13), true peak (at or under -1 dBTP), LRA, the opening, centroid and rolloff (aim near 1.8 kHz and 4 kHz, see Tonal balance), grid offset, pulse, density at 75 to 85 percent, the planned and measured dips (none planned with `"dips": 0`), and RMS per section. No section reads more than about 6 dB under its neighbours unless it is a listed breath with a bed; then run the audio hole check in `review.md`.
 2. `fingerprint.py --against` the registry with `--cues` and `--music`: every check must pass (exit 0). Report its table.
-3. A spectrogram: `ffmpeg -i public/film.wav -lavfi showspectrumpic=s=1600x400:legend=1:scale=log out/spec.png`. Look for walls of noise (a ride or open hat too long), empty lows, and that the sections read as the form.
-4. Say it plainly in the reply: measured, not heard. Name the genre, tempo, key and signature so the user knows what to listen for.
+3. `composition.md`, section 10: the hit points on downbeats, the motif restated at the logo, no cliché progression as written, at most one lift or drop per 30 s.
+4. A spectrogram: `ffmpeg -i public/film.wav -lavfi showspectrumpic=s=1600x400:legend=1:scale=log out/spec.png`. Look for walls of noise (a ride or open hat too long), empty lows, and that the sections read as the form.
+5. Say it plainly in the reply: measured, not heard. Name the genre, tempo, key and signature so the user knows what to listen for.
 
 ## Sources
 
@@ -235,5 +242,6 @@ The first films were bright: median spectral centroid 2.3 to 3.0 kHz against a p
 - 129 professional films measured against the first three mgpro films (tempo, pulse, grid, brightness, dips, cross film distance): `sound-research.md`, section 1, with the film list and URLs.
 - Microtiming studies (Frühauf, Kopiez and Platz 2013; Davies et al. 2013; Frontiers in Psychology 2016) and humanise settings (Splice, Logic): `sound-research.md`, section 9.
 - AI music flattening rhythm, timbre and dynamics (Slendebroek and Metaxa, AIES 2026): https://ojs.aaai.org/index.php/AIES/article/view/43312
+- Composition to picture, motifs, harmony, realism (round robins, systematic timing, shared rooms), CC0 instrument libraries and their licences, and why gain dips read as faults (Oct 29 2026, after the Enogon review): `research/ad-music-and-logo/report.md` and its `notes/`; the rules in `composition.md` and `sound.md`, sections 4b and 9.
 - Murch's Rule of Six (rhythm 10 percent of a cut): https://nofilmschool.com/2016/11/6-rules-good-cutting-according-oscar-winning-editor-walter-murch
 - Stock or custom, temp tracks (Wes Slover): https://www.bythebooth.com/insights/creative-tangent-wesley-slover-sound-the-invisible-brand-layer

@@ -1,6 +1,6 @@
 # Rights: what may be in the film
 
-A commercial is published. Anything in it that the user has no right to use can get the film taken down, the app pulled from a store, or a claim against the user. The safe default of this skill is that everything is drawn in code or synthesized, so nothing third party is needed. Keep it that way, with one vetted exception for sound effects: samples from the skill's own CC0 library, when the film opts in (below).
+A commercial is published. Anything in it that the user has no right to use can get the film taken down, the app pulled from a store, or a claim against the user. The safe default of this skill is that everything is drawn in code, and every note is written in code and performed by recorded instruments and effects whose licence is CC0 or equally clear (below), with synthesis where no recording exists. Nothing else third party goes in.
 
 ## Before building, list every asset
 
@@ -9,7 +9,7 @@ For each thing the film shows or plays, write where it comes from and on what te
 ## Safe
 
 - **Drawn in code**: shapes, UI parts, charts, particles, 3D geometry, gradients, grain. The core of every film.
-- **Synthesized audio**: music and every sound effect generated in code (`audio/score.py` and the kit audio library). This is the default for every film. The music is always synthesized: no loops, no stock music, no sample packs.
+- **Audio written in code**: the music is composed in code (`audio/score.py` and the kit audio library) and performed by the CC0 instruments that `fetch_instruments.sh` installs (VSCO 2 CE, VCSL, Karoryfer and Versilian SFZ instruments, FreePats Upright Piano KW) in a Voxengo room (royalty free for any purpose, commercial included), with synthesis for anything they do not cover. Effects come from the CC0 library or another cleared source below, synthesized where none fits. Never loops, stock music or finished music from a library: the notes are always this film's own (Enogon review, `sound.md` section 4b).
 - **The product's own assets**: its logo and wordmark, its colours, its UI, its copy, its data. Check the logo is really the product's (the user's own, not a placeholder from a template).
 - **Permissive fonts**: SIL OFL fonts (Space Grotesk, IBM Plex Sans, Geist, Inter) through fontsource. Check the licence field of the package when in doubt.
 - **Permissive icon sets**: Lucide (ISC), Tabler (MIT), Material Symbols (Apache 2.0). Use the set the product uses.
@@ -21,13 +21,14 @@ For each thing the film shows or plays, write where it comes from and on what te
 - **Store badges and platform marks**: "Get it on Google Play", "Download on the App Store", Android robot, Apple logo. They have strict brand rules and imply a listing that may not exist. Write "For Android" or "For iPhone" in the product's own type instead.
 - **Other companies' logos and products** (gym equipment brands, a competitor's UI, a payment provider's logo).
 - **Real people**: names of public figures, faces, voices, likeness. Real colleague names only when the user supplies them.
-- **Stock footage, stock music, sample packs of unknown licence, sounds ripped from operating systems** (the macOS "sent" swoosh, the iPhone keyboard click). Synthesize an original instead. Sound libraries are sorted in "Sound effects from a library" below.
+- **Stock footage, stock music, sample packs of unknown licence, sounds ripped from operating systems** (the macOS "sent" swoosh, the iPhone keyboard click). Use a cleared recording or synthesize an original instead. Sound libraries are sorted in "Sound effects from a library" below.
+- **Instrument libraries that exclude advertising or need a credit**: Sonatina Symphonic Orchestra is under CC Sampling Plus 1.0, which states "All advertising and promotional uses are excluded" ([CC legal code](https://creativecommons.org/licenses/sampling+/1.0/legalcode)); Virtual Playing Orchestra embeds Sonatina samples, so it inherits that unless every patch is verified file by file; Spitfire LABS lives behind a Splice account with no headless Linux route. CC BY libraries (Salamander Grand Piano, Naked Drums) are legal but need a credit; prefer the CC0 set. The checked list is in `sound.md`, section 4b.
 - **Fonts without a clear licence** or desktop fonts the user owns but cannot embed.
 - **Copyrightable text** that is not the product's own (instructions copied from a dataset, song lyrics, quotes).
 
 ## Sound effects from a library
 
-**The default is plain: music and effects are synthesized.** Synthesis keeps every film's transients its own (a new film may share under 10 percent of its strong onsets with any earlier film, `sound.md` section 8), needs nothing outside the project, and has no provenance question. A film may **opt in** to samples for effects only, when a designed recording does the job better than the synthesizer (a real paper slide, a wooden knock, a crisp UI click): `"samples": {"enabled": true, "jobs": [...], "layer": [...]}` in `music.json` (off by default; `sound.md` section 4). Say in the reply that the film uses samples.
+**Recorded first (changed after the Enogon review).** Physical events (paper, wood, a card landing, a drum, a box closing) are recordings: professionals rated library samples 13.8 to 34.8 percent above procedural sounds in a 2026 study (`sound.md`, section 4b). Turn samples on in every film: `"samples": {"enabled": true, "jobs": "all", "layer": [...]}` in `music.json` (the kit's code still defaults to off; `sound.md` section 4). Synthesis stays for UI ticks, digital sounds and the signature, and keeps a film's transients its own where no recording fits. Pick different files from the last film so no two films share a transient (under 10 percent of strong onsets, `sound.md` section 8). Say in the reply which samples the film uses.
 
 ### Allowed: the skill's CC0 library
 

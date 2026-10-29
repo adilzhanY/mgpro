@@ -25,6 +25,7 @@ Research before building when the user asks for it, or when the brief brings som
 - Screen Studio smooths recorded cursor paths with bezier interpolation and spring easing; zooms use springs with optional motion blur.
 - Multiplayer cursors: CSS transitions are straight lines; springs carry momentum; splines are the most accurate.
 - Sources: https://screen.studio/, https://liveblocks.io/blog/how-to-animate-multiplayer-cursors, https://animations.dev/learn/animation-theory/spring-animations
+- Superseded in detail by the research of 29 Oct 2026 (Cap's open source springs, press timing, tilt, smear, size, entries and exits, the HyperFrames launch film house style): `interaction.md`, How it moves, and `research/ad-music-and-logo/notes/cursor_animation.md`.
 
 ## Music for commercials
 

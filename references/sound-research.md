@@ -2,6 +2,8 @@
 
 Where every sound rule in this skill came from, with sources and numbers, so a later version can check a rule against its origin and change it when better evidence arrives. Researched 27 October 2026. The full notes are in `~/dev/mgpro-research/research_notes/Sound design in motion graphics/` (six files) and the measurement code and data in `~/dev/mgpro-research/films/`.
 
+**Second research run (29 October 2026, after the Enogon review)**: composition to picture, AI tells and realism, CC0 instrument libraries and headless rendering, transitions and feeling, logo reveals, pacing and cursor animation. It corrected one rule built on this file: the dip numbers in section 7 and section 1 are measured results of professional arrangement, not instructions to automate gain (`sound.md`, section 9). Report and notes: `research/ad-music-and-logo/`; the rules: `composition.md`, `logo-resolve.md`, `sound.md` sections 4b and 9, `craft.md` Pacing, `interaction.md` How it moves.
+
 How to read this file:
 
 - A plain statement is sourced; the source follows it.

@@ -12,12 +12,13 @@ Numbers marked **(heuristic)** are working starting points chosen by the researc
 2. **Hierarchy.** One to three hero sounds in a 30 s film (the reveal, the title, the end card), small short sounds for support events, nothing for most events. The music carries ordinary cuts, and only structural cuts sit on a bar downbeat (sections 6 and 7). In the cue list this is each cue's `weight` and `cut`.
 3. **Every sound has a type and a size.** Pick the type from the vocabulary (section 3), the weight from the object's size and material (section 5), the pitch from the score's key.
 4. **Sync by type.** Impacts and taps on the contact frame; whooshes peak on the cut; risers end on it (section 6).
-5. **Nothing repeats the same way.** Pools of 3 to 6 variants, small changes of pitch, level and timbre per use; within the film and across films (section 8).
-6. **Dips, not dead air.** The film breathes by dropping 20 dB or more for a fraction of a second, then coming back louder; true silence once or twice at most (section 9).
-7. **An arc that moves.** Start below the body, stay alive until about 85 percent of the length, put the loudest moment where this story needs it, which is not where the last film had it (section 10).
-8. **Darker and more dynamic than the first films**: centroid 1.0 to 2.6 kHz, little above 6 kHz, loudness range 5 to 11 LU (sections 10 and 12, and `music.md`, Tonal balance).
-9. **Every impact survives a phone speaker**: a 120 to 500 Hz knock and a 2 to 5 kHz click on top of any sub (section 14).
-10. **Master to the destination** (section 13), then check the decoded file, the stream and the sync.
+5. **Nothing repeats the same way.** Pools of 3 to 6 variants, small changes of pitch, level and timbre per use; within the film and across films (section 8). No job uses the same source (synth recipe or sample family) as the last film.
+6. **Contrast is arranged, never a gain hole.** The film breathes by thinning the arrangement over a bed or a ringing tail, never by pulling the level down; a level change under about 3 dB is not heard, and a deep drop with no musical reason reads as a broken mix (section 9, corrected after the Enogon review).
+7. **Recordings first.** Physical events and instruments are recorded samples in one shared room; synthesis is the fallback, or the signature (section 4b).
+8. **An arc that moves.** Start below the body, stay alive until about 85 percent of the length, put the loudest moment where this story needs it, which is not where the last film had it (section 10).
+9. **Darker and more dynamic than the first films**: centroid 1.0 to 2.6 kHz, little above 6 kHz, loudness range 5 to 11 LU (sections 10 and 12, and `music.md`, Tonal balance).
+10. **Every impact survives a phone speaker**: a 120 to 500 Hz knock and a 2 to 5 kHz click on top of any sub (section 14).
+11. **Master to the destination** (section 13), then check the decoded file, the stream and the sync.
 
 ## 2. The sound plan comes first
 
@@ -177,17 +178,84 @@ The kit's `sfx.py` already builds the jobs above this way. These recipes are for
 
 ### Samples from the library
 
-Samples are off by default. A film opts in (`rights.md`) with a `samples` block in `music.json`:
+Recorded effects come first (section 4b). The kit's code still has samples off by default, so every film turns them on (`rights.md`) with a `samples` block in `music.json`, and synthesizes only the jobs the library is thin on or the signature:
 
 ```json
 "samples": {"enabled": true, "jobs": ["card", "logo"], "layer": ["impact"]}
 ```
 
-`jobs` (a list, or `"all"`) are played from a sample instead of the synth; `layer` puts a sample under the synth at -6 dB. `samples.py` picks each job's family (the picks of `sfx/ANALYSIS.md` section 3, else the 3 nearest files by features in the job's category, never clipped, lead silence under 150 ms), copies the files into the film as `public/sfx/<pack>__<path>`, trims their lead silence, and writes `public/sfx/ASSETS.txt` (file, pack, source page, CC0 1.0). The film reads them from there, with the same variation as synthesized sounds. `python audio/samples.py` lists every job's family. The library is thin on pops (19), whooshes (30) and real risers; synthesize those.
+A sensible start is `"jobs": "all"` with `"layer": ["impact", "boom"]`. `jobs` (a list, or `"all"`) are played from a sample instead of the synth; `layer` puts a sample under the synth at -6 dB. `samples.py` picks each job's family (the picks of `sfx/ANALYSIS.md` section 3, else the 3 nearest files by features in the job's category, never clipped, lead silence under 150 ms), copies the files into the film as `public/sfx/<pack>__<path>`, trims their lead silence, and writes `public/sfx/ASSETS.txt` (file, pack, source page, CC0 1.0). The film reads them from there, with the same variation as synthesized sounds. `python audio/samples.py` lists every job's family. The library is thin on pops (19), whooshes (30) and real risers; synthesize those.
 
 ### Ideas from earlier films (designs, never reuse as they were)
 
 The earlier films' designed effects are in `templates/examples/*/audio/`. Their mapping from event to sound is still a good idea list: a slider whose detent ticks rise one octave over the range; a chart line with a rising zip as it draws; ticks rising per count; a leaderboard swap as a short whoosh plus an upward pop; a tier upgrade as a metal hit plus a bell rising with the tier; a scan beam as noise sweeping down from 6.5 kHz to 900 Hz because the beam goes down; detected items as bells whose pitch follows row and column; typing indicator dots as three soft ticks 130 ms apart. The sounds themselves are taken: Torq and Sendoku shared 42 percent of their strong transients.
+
+## 4b. Realism: recordings first, synthesis as the fallback
+
+The Enogon film (mgpro 2.0.0) passed every check in section 12, and the user still heard its music and effects as AI made: the same sounds as earlier mgpro films around 12 to 13 s (the kit's synthesized whoosh and reverse swell), and a drum hit on the roof landing at 20 s (a synthesized impact under a synthesized taiko) that "sounded AI-like". Measured distinctness is not realism. The research behind this section is in `research/ad-music-and-logo/` (`notes/ai_tells_and_realism.md`, `notes/sample_libraries_and_tools.md`).
+
+**What the ear flags is sameness, not imperfection.** Listeners pick AI songs from human ones at chance on random pairs (53 percent) and reach only 66 percent on closely matched pairs; their reasons include "Something about Track 1 sounded too perfect, too contrived to be Human" and "Track 2 immediately seemed more human cause it made better use of stereo sound" ([Echoes of Humanity, arXiv 2509.25601](https://arxiv.org/html/2509.25601)). A 2026 classroom test of 3,210 responses found 48.16 percent, chance ([Zenodo](https://zenodo.org/records/22278782)). MIDI mockups give themselves away by the "machine gun" (the identical recording on every trigger, [SampleStack](https://samplestack.app/news/round-robin-explained/)), dynamics drawn as straight ramps and one reverb on every track ([Composer Workflow](https://agents.composerworkflow.com/academy/humanizing-a-mockup/); [modwheel.net](https://modwheel.net/guides/reverb-for-cinematic-mixing)). An instrumental score has no vocal tells, so its realism rests on three layers: the instrument, the performance and the space.
+
+**The order, for every sound and every part:**
+
+1. A recording: a CC0 instrument through the sampler, an effect from the CC0 library (`sfx/`) or another cleared source (`rights.md`).
+2. A recording transformed: pitched to the key, filtered, reversed, layered, stretched to the move.
+3. Synthesis, only as the fallback for a job the library cannot do, or for the film's own signature sound. Then it follows the synthesis rules below.
+
+### Effects: recorded beats synthesized, now measured
+
+In a 2026 study, 18 audio professionals rated scenes built from library samples above scenes using procedural sounds, by **13.8 percent (live action) to 34.8 percent (a cartoon everyday scene)**. Synthetic sounds were believable for sci-fi (lasers, rockets, air) and least believable for everyday actions. Classifiers separated the two groups at 90 to 95 percent from temporal centroid, spectral flatness, high frequency content, log attack time and effective duration, and the professionals asked for more low end on impacts, a stronger first hit, more layering and more reverb ([arXiv 2605.31082](https://arxiv.org/html/2605.31082)). A footstep model that matched the spectrum still lacked "temporal sharpness" until a transient was synthesized on purpose ([arXiv 2412.18710](https://arxiv.org/pdf/2412.18710)).
+
+- **Physical events are recordings**: a card landing, paper, a box closing, a door, a hand on wood, a drum, a stamp. A hero impact is a recorded hit (a real knock, a real drum) with the kit's sub only as a layer under it.
+- **Synthesis stays for** UI ticks, digital blips and sci-fi glows, and then it has a sharp transient of a few ms, a body with a downward pitch envelope, a tail into the shared room and variation per instance **(heuristic, from the study's features)**. Layer transient, body and tail with aligned attacks ([Pixflow](https://pixflow.net/blog/sound-effects-layering/)).
+- **Sources** (`rights.md`): the skill's CC0 library (`sfx/`, thin on pops, whooshes and real risers); the Sonniss GDC bundles, royalty free, "no attribution", explicitly covering "advertisements, trailers", forbidding redistribution as sound effects and AI training ([Sonniss licence](https://sonniss.com/gdc-bundle-license/)), 23.5 GB for 2024 in nine parts, so take one part at a time and keep only whooshes, impacts, foley, paper, wood and mechanical sounds; Freesound's CC0 subset through `filter=license:"Creative Commons 0"` (originals need OAuth2, previews are lossy, [Freesound API](https://freesound.org/docs/api/resources_apiv2.html)). Record each file's source URL, licence and download date.
+- **Across films**: the same synth recipe in every film is a family sound even with a new seed, and the shared transient check (r above 0.9) does not catch a family resemblance. No hero or support job may use the same source (the same synth recipe and character, or the same sample family) as the last film. Write each job's source in the sound plan of `SCRIPT.md` and in the film's registry entry (`"effects": {"whoosh": "sample: <pack>/<file>", ...}`), so the next film can avoid it.
+
+### Instruments: the sampler path
+
+The kit plays the score's parts with recorded instruments when `music.json` says `"instruments": "samples"` (the code's default is still `"synth"`). Use it for every film; the synth remains only for kinds the sampler map does not cover. What it does (`templates/kit/audio/sampler.py`, `sampler_map.json`, `fetch_instruments.sh`, documented in `SAMPLER.txt`):
+
+- `fetch_instruments.sh` downloads the CC0 instruments once (default `/games/mgpro/instruments`, or `$MGPRO_INSTRUMENTS`), pinned to commits, about 1.3 GB as FLAC, with licence evidence per source in `SOURCES.txt`, plus the Voxengo room impulses. It stops if `/` has under 3 GB or the destination disk under 8 GB free, and can be run again.
+- `sampler.py` is a small SFZ player in numpy: velocity layers, round robins drawn from a bag per key and layer that never plays the same take twice in a row, release samples, a sustain pedal, choke groups, loops for long notes, and a convolution room (Voxengo's Nice Drum Room, French 18th Century Salon or Musikvereinsaal when installed, a generated room otherwise).
+- `score.py` sends every part the map covers to the sampler (pianos including a soft una corda Osiris piano, mallets, harp, guitar, string sections with spiccato and pizzicato, solo cello, flute, horn, upright and electric bass, timpani, a Virtuosity drum kit with up to 26 velocity layers and 4 round robins, hand percussion, body percussion) and falls back to the synth for anything not covered (808s, saw pads, synth leads) or when the library is missing (it prints that). With samples the kick pump is lighter (`"pump"` 0.12 against 0.4), because players do not duck. `python audio/sampler.py --list` shows which kinds are installed, `--demo keys:felt` renders a phrase, and `demo.py <genre> --samples` sketches a genre with them.
+- Its limits, measured by its author: the sampled piano, marimba and strings have one take per velocity layer, so repeated notes at one velocity are identical and their variety must come from the velocity spread choosing other layers; the drum kit has 4 round robins, under the 6 to 8 below. Write velocity contours for those parts, and alternate two instruments on fast repeats. Filters, LFOs and pitch envelopes inside SFZ files are not modelled. The full API and the measured demo films are in `templates/kit/audio/SAMPLER.txt`.
+
+Which libraries, and which not (licences checked 29 October 2026, `notes/sample_libraries_and_tools.md`):
+
+| Role | Library | Licence | Note |
+|---|---|---|---|
+| strings, pizzicato, winds, brass, mallets | VSCO 2 CE ([GitHub](https://github.com/sgossner/VSCO-2-CE)) | CC0 | good for shorts and pizzicato, thinner for long legato |
+| a wider set | VCSL ([GitHub](https://github.com/sgossner/VCSL)) | CC0, "no royalties, no credit" | mostly one round robin and two to three velocity layers, more for percussion |
+| piano | Osiris Piano ([sfzinstruments](https://github.com/sfzinstruments)); Upright Piano KW ([FreePats](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html)) | CC0 | the upright has two velocity layers |
+| drums | Virtuosity Drums, Big Rusty Drums ([sfzinstruments](https://github.com/sfzinstruments)) | CC0 | |
+| guitar, bass, cello | Karoryfer guitars and basses, Sneakybass, Bigcat Cello | CC0 | single notes, so picked lines beat strums |
+| mallets, bells, crotales | University of Iowa MIS ([Iowa](https://theremin.music.uiowa.edu/mis.html)) | "without restrictions" | no ready SFZ mapping |
+| room | Voxengo IMreverbs ([Voxengo](https://www.voxengo.com/impulses/)) | royalty free for any purpose, commercial included | 38 impulses, 6.9 MB |
+| **not for ads** | Sonatina Symphonic Orchestra | CC Sampling Plus 1.0: "All advertising and promotional uses are excluded" ([CC legal code](https://creativecommons.org/licenses/sampling+/1.0/legalcode)) | Virtual Playing Orchestra embeds Sonatina samples, so it inherits this |
+| **not here** | Spitfire LABS | now inside Splice INSTRUMENT behind an account ([Splice](https://splice.com/instrument/labs-instrument)) | no headless Linux route |
+| credit needed | Salamander Grand Piano V3, Naked Drums | CC BY | legal, but a credit in a 30 s ad is awkward; prefer the CC0 set |
+
+No CC0 felt piano was found; felt piano is the one popular ad timbre without a clean free source (the sampler's `felt` kind is the Osiris piano played una corda, the nearest stand in). Sample quality caps everything: a great performance on a mediocre sample still sounds mediocre ([Taxi forum](https://forums.taxi.com/post329840.html)).
+
+### Performance: variation with a cause
+
+- **Round robins, 6 to 8** on any note repeated faster than about 4 per second. At 150 BPM 16ths, four round robins cycle back every 0.4 s, inside the window where the ear hears repetition; 6 to 8 push the return past 1 s. Resetting the cycle at every loop recreates the machine gun ([modwheel.net](https://modwheel.net/guides/why-your-ostinatos-sound-like-a-machine-gun)). Staccatos "desperately need" round robins; for piano, velocity layers matter more ([VI-Control](https://vi-control.net/community/threads/are-round-robins-a-real-advantage-in-a-multi-velocity-layers-piano-library.64111/)). With too few alternates, alternate bars between two instruments about 1.5 dB apart through the one shared room (modwheel.net, same guide).
+- **Velocity that changes the tone.** Play velocity 40 and 110: if only the loudness changes, velocity adds no variety (modwheel.net). In a synth fallback, tie the filter cutoff and the number of harmonics to velocity **(heuristic)**.
+- **Velocity in a shape, not jitter**: a spread of at least 20 points that drifts up over four bars and back down; note lengths varied 10 to 20 percent in a shape (shorter through a crescendo, longer as it settles) (modwheel.net).
+- **Timing is systematic, not random.** Real players deviate 5 to 50 ms from the grid ([ANU](https://openresearch-repository.anu.edu.au/bitstreams/dfcc9a33-70c6-4653-a5e7-1dcc82cb30fe/download)), but in a structured way: in "Funky Drummer" the deviations shrink from 56 ms to 4 ms across a fill, and drummers repeat their pattern within a few ms bar to bar ([ZGMTH](https://www.gmth.de/zeitschrift/artikel/1224.aspx)). Listeners rate perfectly quantized versions as grooving as well as or better than large random deviations ([Frühauf et al.](https://www.researchgate.net/publication/237423294_Music_on_the_timing_grid_The_influence_of_microtiming_on_the_perceived_groove_quality_of_a_simple_drum_pattern_performance); [Senn et al.](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5050221/)); experts detect swing displacement only at 8 to 14 ms, non drummers at 18 to 31 ms ([Frontiers](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2017.01709/full)). So: a tight pulse; a per bar accent and timing template that repeats; arrival notes at a phrase peak 5 to 15 ms early and notes approaching a cadence 5 to 15 ms late; ostinatos, arpeggios and trailer percussion left locked ([Composer Workflow](https://agents.composerworkflow.com/academy/humanizing-a-mockup/)). A random 3 to 6 ms offset is below the swing threshold; it only breaks sample identity. `music.md`, Humanising the score, says how this maps onto the kit.
+- **Sustained lines** get a continuous dynamic curve: bow change dips of 1 to 3 dB where a bow would run out (under 1 dB is inaudible, too many sound like "constantly catching its breath"), pulling back at dissonance and pushing into resolutions, never a straight ramp (Composer Workflow). Vibrato starts late, at about 5 to 7 Hz (four top violin soloists averaged 6.63 Hz and 63 cents, [Illinois](https://experts.illinois.edu/en/publications/a-pilot-study-of-relationships-between-pitch-register-and-dynamic/); a typical extent near 30 cents within 10 to 60, [BYU](https://physics.byu.edu/docs/publication/1499)), with a depth that wanders.
+- **Playable parts**: no more than ten simultaneous piano notes, guitar inside the fretboard, wind lines with breaths; MuseBench lists the opposite as measurable AI tells ([arXiv 2610.20310](https://arxiv.org/html/2610.20310)).
+- **Synth fallback**: a few cents of detune and slightly different envelope times per note, a noise component in the attack (breath, bow, pick), a release that keeps ringing after note off **(heuristic)**. Synth brass needs a burst of air with a changing harmonic mix and velocity dependent brightness ([Sound On Sound](https://www.soundonsound.com/techniques/synthesizing-brass-instruments)); a constant triangle LFO on strings "sounds unnaturally regular" until random modulation is added ([Sound On Sound](https://www.soundonsound.com/techniques/synthesizing-strings-string-machines)).
+
+### Space: one shared room, depth by pre-delay
+
+A dry or uniformly reverbed mix reads as a game or a demo, because front to back depth is mostly early reflections and high frequency roll off ([modwheel.net](https://modwheel.net/guides/reverb-for-cinematic-mixing)).
+
+- **One convolution room, two or three send depths** (close, mid, far), impulses trimmed to their early reflections, plus one shared tail with 40 to 80 ms of pre-delay ([VI-Control](https://vi-control.net/community/threads/what-are-your-techniques-for-early-reflections-on-dry-orchestral-libraries.82511/); [Gearspace](https://gearspace.com/board/music-computers/565702-reverb-settings-orchestral-sample-libraries-share-your-set-ups.html)). Back instruments get darker, later reflections.
+- **Pre-delay is distance**: about 30 to 40 ms pulls a source forward, 0 to 8 ms pushes it back ([modwheel.net](https://modwheel.net/guides/basics-of-mixing-cinematic-music)). A quieter horn that stays as dry as the flute reads as a soft instrument at the front, not a distant one.
+- **Reduce each library's own room** when combining libraries, so the shared room defines the space (modwheel.net, the ostinato guide).
+- **Effects go into the same room**: a lone effect without a tail feels flat and spaceless (Pixflow), and the professionals in the 2026 study asked for more reverb. Not one reverb per bus: the Bauwerk score gave each bus its own algorithmic reverb with a different room size, the "one reverb per track" pattern, so there was no shared room and no depth inside it.
+- Use the stereo field on purpose (the "better use of stereo sound" quote above); width per film stays inside section 12's side share.
 
 ## 5. Matching material, size and key
 
@@ -282,15 +350,32 @@ Identical sounds repeated read as a machine gun, and the ear learns them and sto
 
 - Keep downbeats and structural hits exact.
 - Let 20 to 40 percent of onsets fall off the 16th grid by placing effects where the picture says (a field fills, a card settles), not snapped to the nearest 16th.
-- In the music, vary velocity first (downbeats a little higher, offbeats lower, hats the most variation, kick and snare only slightly) and timing second, leaning late (the kit's `humanize_ms`, default a 12 ms median offset, with the bar's kick downbeat exact). Listeners rated shifts of 15 to 25 ms lower than quantised, and early shifts worse than late ones of the same size, so loosen late, not early, and keep the median under about 15 ms. Details in `music.md`.
+- In the music, vary velocity first (downbeats a little higher, offbeats lower, hats the most variation, kick and snare only slightly) and timing second, as a systematic template, not random jitter (section 4b, Performance). Listeners rated shifts of 15 to 25 ms lower than quantised, and early shifts worse than late ones of the same size, so keep the pulse tight and the median offset small. Details in `music.md`.
 
-**Across films.** Never reuse a transient across films: fewer than 10 percent of a new film's strong onsets may correlate above 0.9 with any earlier film's (professional median 5 percent; Torq and Sendoku shared 42). Synthesize hits with this film's own parameters (pitch, envelope, body, noise colour); when samples are used, pick different files from the last film and transform them.
+**Across films.** Never reuse a transient across films: fewer than 10 percent of a new film's strong onsets may correlate above 0.9 with any earlier film's (professional median 5 percent; Torq and Sendoku shared 42). That check misses a family resemblance: the same synth recipe with a new seed still sounds like the last film (the Enogon review heard it). Take hero and support sounds from a different source than the last film (section 4b), and when samples are used, pick different files from the last film and transform them.
 
-## 9. Dips instead of silence
+## 9. Contrast is arranged, never a gain hole
 
-Without quiet, loud moments have nothing to contrast against, and near silence before the biggest hit is the trailer device that makes the hit feel huge. But professionals dip far more than they go silent.
+**Corrected after the Enogon review (Oct 2026).** This section used to say "dips, not dead air: the sound drops 20 dB or more for 0.15 to 1 s", and the kit's automatic dips did exactly that: about once every 7 s the whole mix was multiplied down 24 dB for about 0.3 s, after the reverbs, so every tail was cut with the notes. The user heard moments where the sound dropped and they "barely heard anything". The numbers below were right as measurements and wrong as instructions. They describe the **result of arrangement** in finished professional films (everything stops on a cadence while a tail rings, then the full band re-enters on a cut). They are not instructions to automate gain. Output metrics are for checking a render, never the instruction that generates one ([report](../research/ad-music-and-logo/report.md), Contrast must be arranged).
 
-What 129 professional films do:
+### Why a gain dip sounds like a fault
+
+- The just noticeable level change is about 1 dB under good conditions ([HyperPhysics](https://hyperphysics.gsu.edu/hbase/Sound/db.html)); most listeners need about 3 dB ([Digital Sound and Music](https://digitalsoundandmusic.com/chapters/ch4/4-2)); 10 dB sounds about half as loud ([Sengpielaudio](https://www.sengpielaudio.com/calculator-loudness.htm)). So a level change under about 3 dB buys no contrast at all, and a 6 to 10 dB drop is clearly heard and needs a reason the ear can find: a cadence, a picture event, an arrangement change. A drop with no musical cause reads as a broken mix.
+- Gaps of only 4 to 5 ms are audible in continuous sound, and detection gets up to ten times worse when the sounds on either side differ in spectrum ([Phillips et al. 1997](https://www.ncbi.nlm.nih.gov/pubmed/9193057)). That is why professionals keep a bed: a pad, room tone or a reverb tail under the breath fills the spectrum, so the ear hears a change of texture, not a hole.
+- Parts should leave "without it sounding like they were suddenly muted" ([Arends notes](https://publish.obsidian.md/arends-digital-garden/Notes/20+Shareable/22+Music+Production+%F0%9F%94%88/22.03+Recording+Tips/How+to+create+transitions+in+your+arrangements)); in spoken audio about one second of silence already feels like an uncomfortable gap ([Radio Today](https://radiotoday.com.au/silence-is-golden-why-shutting-up-makes-people-listen/), practice, not research). No study was found on when audiences read a level dip as intended.
+
+### The rules
+
+- **No gain automation for contrast.** Never pull the music bus or the whole mix down to make a breath. The only level moves are small (under about 3 dB, and those buy nothing, so they are rarely worth doing), the music ducking 2 to 6 dB under a hero hit (section 11), and a genre's own kick pump.
+- **Make contrast with the arrangement**: drums and bass stop, the pad or a held chord stays; a low pass closes on the pads; the bass high passes for a bar; the texture drops to one instrument; half time; a riser stops dead and its reverb tail rings into the hit. Every breath keeps a bed or a tail under it.
+- **An intended breath has three signs** **(heuristic, synthesized from the sources above)**: it lands on the grid right after a cadence or a hit; it keeps a tail or a bed; it resolves into something bigger within one beat to one bar (0.5 to 2 s at 120 BPM). A mistake has none of these.
+- **True silence** only as a short gap of about 100 to 300 ms immediately before a hit, where the hit arrives before the ear can wonder **(heuristic: inferred from the one beat gap advice of [FaderPro](https://blog.faderpro.com/creativity/silence-in-music-production/), not a measured threshold)**; at most once or twice per film. A held silent frame after a riser can read bigger than any hit ([add.app](https://add.app/sound-effects/sound-design-for-trailers-hits-rises-drones-pulses/)), but never a second of nothing.
+- **The picture never waits for a breath.** The Enogon roof hovered over the walls for about 1.1 s to sit under the dip; the user saw a pause in the fall. The breath fits the action, not the other way round (`craft.md`, Pacing).
+- **Do not duck before every hit.** The first films pulled the level to half in the 150 ms before each cut. A thinning before the one main re-entry is enough.
+
+### What professional films measure (results, for checking)
+
+What 129 professional films measure, as results of their arrangement:
 
 - A **dip** (the level 20 dB or more under the film's loud level for 150 ms or longer): a median of 4 per film, 0.78 per 10 s (90th percentile 3.5). 83 percent of films have at least one.
 - A **re-entry dip** (the sound comes back at least 6 dB louder than before it): 57 percent of films. It lasts a median 0.30 s (10th to 90th percentile 0.15 to 0.95 s), the sound comes back a median **+9.3 dB** louder (6.5 to 15.7), and the first onset lands a median **41 ms** after the dip ends (11 to 240 ms), not always on the beat.
@@ -299,18 +384,15 @@ What 129 professional films do:
 
 What the first three mgpro films did: one gap each, at exactly 13.75 s (45.8 percent) in all three, a dead silence after a loud build, so the sound came back only 3.6 to 6 dB louder, with the first onset 13 ms after, exactly on the grid.
 
-So:
+How to read this for a new film:
 
-- Plan 0.5 to 3.5 dips per 10 s (the kit's automatic dips: about one per 7 s), most around 0.3 s, at about -24 dB.
-- **The gap before the hero cut is short: about an eighth of a bar** (about 0.28 s at 105 BPM, 0.27 s at 112.5). The kit measured a 0.57 s gap making the hero cut read 27 times its baseline; a long gap turns the return into a slam.
-- Make at least one a re-entry: come back 6 to 16 dB louder (aim near +9 dB), the first hit 20 to 70 ms after the dip ends (professional range 10 to 250 ms). To get that jump, the passage before the dip must be quieter than the passage after; a dip after a full volume build only drops and returns to the same level. The kit does this by sliding the bar before the main dip down 5 to 8 dB.
-- Keep something alive in most dips: a pad tail, room tone, the riser's last reverb, a single held note. A dip is 20 to 24 dB down, not zero; a dip section reads about -30 dB RMS in `score.py`'s report, not -50.
-- True silence (40 dB down) at most once or twice per film, for the one moment that needs air.
-- Put dips where the film breathes: an opening breath in the first 10 percent, one before the end card at 90 to 95 percent, the main one wherever this story's reveal is. Never put the main gap at the same percentage of the length as any film in the registry.
-- **Do not duck before every hit.** The first films pulled the level to half in the 150 ms before each cut. Save the pre hit duck for the one or two re-entry moments.
-- The return can be a burst of hits or a swell. Tendril's Microsoft emoji film drops 1.3 s at 62 percent and returns 14 dB louder with density jumping from 1.0 to 6.8 onsets per second; Samsung's One UI 5 film returns from a 0.15 s dip 31 dB louder on a sustained chord, with no new onset for 1.6 s.
+- **The breath before the hero cut is short: about an eighth of a bar** (about 0.28 s at 105 BPM, 0.27 s at 112.5), made by stopping parts, not by pulling the level. The kit measured a 0.57 s gap making the hero cut read 27 times its baseline; a long gap turns the return into a slam.
+- **The return is bigger because the arrangement is bigger**: the full band, the hit and a wider register come back together, the first hit 20 to 70 ms after the breath (professional range 10 to 250 ms). For the jump to be large, the passage before must be thinner than the passage after (fewer parts, hats closed, a filter on the pads), never a fader slid down.
+- **Where breaths go**: an opening breath in the first 10 percent, one before the end card at 90 to 95 percent, the main one wherever this story's reveal is, never at the same percentage of the length as any film in the registry.
+- **Do not chase the dip count.** A film whose breaths are arranged over a bed may measure only 0 or 1 dips by the 20 dB definition; that is inside the professional range (10th percentile 0 per 10 s). `fingerprint.py` prints dips without failing on them.
+- The return can be a burst of hits or a swell. Tendril's Microsoft emoji film drops 1.3 s at 62 percent and returns 14 dB louder with density jumping from 1.0 to 6.8 onsets per second; Samsung's One UI 5 film returns from a 0.15 s dip 31 dB louder on a sustained chord, with no new onset for 1.6 s. Both are arrangement: the parts stop and come back.
 
-**In the kit.** `music.json` field `dips` (default `"auto"`) plans them: every section whose `parts` is `["dip"]` (the previous section keeps playing 24 dB down; use it for the gap before a drop, an eighth of a bar, `"bars": 0.125`), then a breath in the opening, one before the end card, one before the loudest section (the main re-entry: a bar long slide down 5 to 8 dB, then back about 9 dB louder, the first hit 20 to 70 ms after), more at bar lines, about one per 7 s, never on a cut and never at 45.8 percent (where all three first films had their gap). Or give a list: `{"at": "drop"}` or `{"bar": 6.5, "len": 0.3, "main": false}`; `0` turns them off. `dip_db` sets the depth (default -24). The `"silence"` part is still true silence; use it once or twice at most. `score.py` prints the planned and the measured dips.
+**In the kit.** The intended behaviour of `score.py`: `"dips"` defaults to `0` (no automatic dips), and a `["dip"]` section is an arranged breath (drums, bass and rhythmic parts stop, sustained parts and reverb tails keep ringing, the overall level moves less than about 3 dB). Until `score.py` behaves that way (read the `dips` lines of its header docstring and `plan_dips`; the 2.0.0 code defaults to `"auto"` at -24 dB applied to the whole mix after the reverbs), so **every film sets `"dips": 0` in `music.json`** and writes its breaths as form sections with thin `parts` (for example `["pad"]` or `["chords", "pad"]` for an eighth of a bar before the drop). If a deeper `dip_db` is ever used, keep it no deeper than -6 and only in a section whose arrangement already thins. The `"silence"` part is true silence; use it once or twice at most, 100 to 300 ms before a hit. `score.py` prints the planned and the measured dips; the review's audio hole check (`review.md`) reads the rendered file.
 
 ## 10. The dynamic arc
 
@@ -409,8 +491,8 @@ It prints, without failing: grid offset, onsets on the grid, dips per 10 s and e
 | Tempo | 105 to 150 BPM unless the genre says otherwise, and not the tempo of any of the last three films (`music.md`) |
 | Pulse | about one film in three beatless (pulse under 0.2); never three films with a beat in a row by habit |
 | Grid | median onset offset 0.085 to 0.17 of a 16th; 56 to 90 % of onsets within 25 ms of a 16th |
-| Dips | 0.5 to 3.5 per 10 s, at least one re-entry coming back 6 to 16 dB louder, near silences at most 2 |
-| Dip position | the main dip not within 5 points of the same percentage as any registry film **(heuristic margin)** |
+| Breaths | arranged (parts stop over a bed or a tail), never a gain hole; the measured dips per 10 s are a result, anywhere from 0 to 3.5; near silences at most 2, each 100 to 300 ms before a hit; no window where the level falls more than about 6 dB without a listed arranged breath (`review.md`, Self check) |
+| Breath position | the main breath not within 5 points of the same percentage as any registry film **(heuristic margin)** |
 | Loudest 3 s | placed by the story; not within 10 points of the last film's **(heuristic margin)** |
 | Hit evenness | onset strength variation 0.4 to 0.6; percussive share 0.2 to 0.5 |
 | Pre hit ducks | none before ordinary cuts; only at the one or two re-entries |
@@ -450,7 +532,7 @@ Report both tables with the measured values in the reply. These numbers are not 
 
 ## 15. A worked example: a 40 s SaaS film, second by second
 
-Kerno (an invented invoicing app for small studios), a 40 s YouTube launch film at 1920x1080, 60 fps, -14 LUFS. Sonic brief: a minimal pulse in E dorian at 112.5 BPM (32 frames per beat, a bar every 128 frames, 2.133 s), no kick until the AI scene, a nylon pluck hook, character "paper and glass" (paper invoices becoming clean). Signature: a paper slide that ends in a glass tick, the sound of an invoice being finished. The registry's films peaked at 48 to 68 percent and all gapped at 46 percent, so this one peaks at 80 percent (the payoff) and dips at 1, 79 and 90 percent.
+Kerno (an invented invoicing app for small studios), a 40 s YouTube launch film at 1920x1080, 60 fps, -14 LUFS. Sonic brief: a minimal pulse in E dorian at 112.5 BPM (32 frames per beat, a bar every 128 frames, 2.133 s), no kick until the AI scene, a nylon pluck hook, character "paper and glass" (paper invoices becoming clean). Signature: a paper slide that ends in a glass tick, the sound of an invoice being finished. The registry's films peaked at 48 to 68 percent and all gapped at 46 percent, so this one peaks at 80 percent (the payoff) and breathes at 1, 79 and 90 percent, each breath arranged over a bed.
 
 | Time | Frame | Picture | Sound | Weight, level |
 |---|---|---|---|---|
@@ -480,18 +562,18 @@ Kerno (an invented invoicing app for small studios), a 40 s YouTube launch film 
 | 22 to 23.5 | 1320 to 1410 | three client avatars join | a decaying series: three pops, each 2 dB quieter and a scale step higher, frames 1320, 1352, 1381 | support |
 | 24 to 25 | 1440 to 1500 | the chart pulls back into a list of unpaid invoices | nothing on the move; the hook's last phrase | none |
 | 25.6 | 1536 | bar 12: three invoice rows flip to "sent" | three ticks, a scale step apart, on the frames each row flips (1540, 1561, 1583) | support, -12 dB |
-| 27.73 | 1664 | bar 13: the list tightens, the camera pushes in | hats move from 8ths to 16ths, the music's high pass opens, the bass thins: the level slides down 5 to 8 dB over the bar before the main dip, to make room to rise | music |
+| 27.73 | 1664 | bar 13: the list tightens, the camera pushes in | the arrangement thins to make room to rise: the bass drops out, the hats close, a low pass settles on the pads (no fader move) | music |
 | 29.87 | 1792 | bar 14: invoices compress into one | a noise riser starts, high passed at 150 Hz, cutoff opening on an accelerating curve, widening | hero lead in, rising to -6 dB |
-| 31.68 | 1901 | the screen holds on one invoice | the riser stops dead; **dip** of an eighth of a bar, 16 frames (0.27 s, to frame 1917), the mix 24 dB under, a pad tail still audible (a `["dip"]` section of `"bars": 0.125`) | the re-entry dip, at 79 % |
-| 32.0 | 1920 | bar 15: a "Paid" stamp lands on the invoice | **the hero hit** on frame 1920 (`weight: "hero"`, `cut: true`), 3 frames (50 ms) after the dip ends: transient (5 ms noise over 2 kHz), paper and wood knock at 120 to 500 Hz (d20 40 ms), sub at 50 Hz dropping 2 st in 30 ms (0.6 s), the shared room tail; the signature paper slide and glass tick as its tail. The music returns 10 dB above the level before the dip, its bass ducked 4 dB under the sub for 250 ms | hero, +2 dB over the music peak |
+| 31.68 | 1901 | the screen holds on one invoice | the riser stops dead; an arranged **breath** of an eighth of a bar, 16 frames (0.27 s, to frame 1917): drums and bass stop, the riser's reverb tail and the pad ring on (a form section of `"bars": 0.125` whose `parts` are only `["pad"]`) | the main breath, at 79 % |
+| 32.0 | 1920 | bar 15: a "Paid" stamp lands on the invoice | **the hero hit** on frame 1920 (`weight: "hero"`, `cut: true`), 3 frames (50 ms) after the breath ends: transient (5 ms noise over 2 kHz), paper and wood knock at 120 to 500 Hz (d20 40 ms), sub at 50 Hz dropping 2 st in 30 ms (0.6 s), the shared room tail; the signature paper slide and glass tick as its tail. The full band returns with it, about 10 dB above the thinned bar before the breath because more is playing, its bass ducked 4 dB under the sub for 250 ms | hero, +2 dB over the music peak |
 | 32 to 35 | 1920 to 2100 | payoff: "Get paid on time. Every time." | full groove and hook, the widest section (side share about 0.2), 6 to 7 onsets per second; the loudest 3 s of the film (80 to 88 %) | music |
 | 35 | 2100 | the stamp folds into the wordmark | drums out except the shaker; a last UI tick as the wordmark's dot lands (frame 2130); density stays about 3 per second | support |
-| 36.0 | 2160 | a beat of stillness | **dip** of 16 frames (0.27 s) at 90 % | breath |
+| 36.0 | 2160 | a beat of stillness | the drums stop for 16 frames (0.27 s) at 90 %, the pad and the stamp's tail ring under it | breath |
 | 36.27 | 2176 | structural cut on the bar 17 downbeat: the end card, the Kerno wordmark | the sonic logo: the hook's first four notes on the nylon pluck, a soft glass bell, the low root; 2.5 s, about 3 LU under the reveal | structural |
 | 38 to 39.8 | 2280 to 2388 | the end card holds | the logo rings out, pad fades over its own tail | |
 | 39.8 to 40 | 2388 to 2400 | | silence | |
 
-What the plan adds up to: one hero hit (32.0 s), two structural moments carried by music (the pulse at 8.53 s, the end card at 36.27 s), about a dozen support sounds, everything else ambient or nothing. Of six cuts, three are structural (8.53, 32.0 and 36.27 s), sit on bar downbeats and get a mark; the ordinary ones fall with the action between downbeats. Three dips (an opening breath, the re-entry at 79 percent, the breath at 90 percent), one true silence (the last 0.2 s). The opening is 10 LU under the body, the loudest moment is at 80 percent, density stays up until about 36 s (90 percent). No sound repeats unchanged; the only exact grid sounds are the music and the structural hits.
+What the plan adds up to: one hero hit (32.0 s), two structural moments carried by music (the pulse at 8.53 s, the end card at 36.27 s), about a dozen support sounds, everything else ambient or nothing. Of six cuts, three are structural (8.53, 32.0 and 36.27 s), sit on bar downbeats and get a mark; the ordinary ones fall with the action between downbeats. Three arranged breaths (an opening breath, the main one at 79 percent, one at 90 percent), no gain automation, one true silence (the last 0.2 s). The opening is 10 LU under the body, the loudest moment is at 80 percent, density stays up until about 36 s (90 percent). No sound repeats unchanged; the only exact grid sounds are the music and the structural hits.
 
 ## 16. Bad and good versions of the same moment
 
@@ -503,7 +585,12 @@ What the plan adds up to: one hero hit (32.0 s), two structural moments carried 
 **The reveal.**
 
 - Bad: a four bar riser into dead silence of 0.25 s at 45.8 percent of the film (the same place as the last film), the level before it already at full build, so the hit returns only 4 dB louder; the hit is 95 percent sub (silent on a phone), 18 times the baseline; the kick resumes exactly on the grid 13 ms later; the music pulled to half 150 ms before every earlier cut too.
-- Good: the passage before the riser is pulled back so there is room to rise; a riser of one to two bars that stops dead; a dip of about an eighth of a bar (about 0.28 s), 20 to 24 dB down, with a pad tail alive; the hit 20 to 70 ms after the dip, built from transient, a 120 to 500 Hz knock, a short sub and the shared room; the music back about +9 dB, its bass ducked under the sub for 250 ms; the reveal at the place this story needs, not where the registry already has one.
+- Good: the passage before the riser is thinned (fewer parts, not a lower fader) so there is room to rise; a riser of one to two bars that stops dead; a breath of about an eighth of a bar (about 0.28 s) where drums and bass stop and a pad tail stays alive, no fader move; the hit 20 to 70 ms after the breath, built from a recorded knock (its transient and 120 to 500 Hz body), a short sub under it and the shared room; the full band back with it, about +9 dB because more is playing, its bass ducked under the sub for 250 ms; the reveal at the place this story needs, not where the registry already has one.
+
+**A quiet moment between two scenes.**
+
+- Bad (the Enogon film): the whole mix multiplied 24 dB down for 0.3 s about every 7 s, after the reverbs, so the pad and every tail vanish with the notes; nothing on screen or in the music explains it; the viewer hears the sound drop out.
+- Good: the drums and bass stop on a cadence, a held chord or the last note's tail keeps ringing, the picture keeps moving, and within one beat to one bar the next section enters bigger on a structural cut.
 
 **Typing.**
 
@@ -522,9 +609,9 @@ What the plan adds up to: one hero hit (32.0 s), two structural moments carried 
 
 ## 17. Checking without ears
 
-1. `score.py` prints integrated loudness, true peak, LRA, the opening, centroid, rolloff, grid offset, pulse, density at 75 to 85 percent, the planned and measured dips, then RMS per section. A dip section reads about -30 dB RMS (only a true `"silence"` part reads near -50); the section after the main dip about 9 dB above the slid down bar before it.
+1. `score.py` prints integrated loudness, true peak, LRA, the opening, centroid, rolloff, grid offset, pulse, density at 75 to 85 percent, the planned and measured dips, then RMS per section. With `"dips": 0` and arranged breaths, no section should read more than about 6 dB under its neighbours unless it is a listed breath with a bed (only a true `"silence"` part reads near -50, and only for 100 to 300 ms); then run the audio hole check in `review.md`.
 2. `fingerprint.py --against` the registry with `--cues` and `--music`: the checks of section 12, pass or FAIL. To try an idea before the film exists, `demo.py <genre> --film [--beatless]` renders a 30 s film on the kit's example form with a sample cue list into `out/demo-film-<genre>/`.
 3. The accent map: measured onsets of every synced cue against its frame (section 6).
 4. A spectrogram: `ffmpeg -i public/film.wav -lavfi showspectrumpic=s=1600x400:legend=1:scale=log out/spec.png`, and `showwavespic` for the shape. Look for walls of noise (a ride or open hat too long), empty lows, a phone version (high passed at 150 Hz) that loses the hits, and sections that read as the form.
 5. The decoded final file, not the preview: an AAC stream exists, its length matches the picture, nothing was cut by a blind `-shortest`, the last scene and the music's ending are whole, there is no stray audio tail, and the sync points still hold after muxing. Map the streams explicitly when muxing so no music, effect or voice is lost or replaced by a single effect; a silent brief gets no audio added. A realtime preview (Web Audio in the plain HTML route) proves nothing about the export: render the audio offline into a real file. An audio stream is not proof of audible sound; a silent stream never passes as scored. Listen for what the numbers can miss and say whether anyone did: clicks at sound boundaries, clipped samples, an abrupt cut off, a tiresome repeated effect.
-6. Say it plainly in the reply: measured, not heard. "Listened to" is its own status, separate from implemented, checked by running, seen in frames and checked in motion; it stays unchecked unless someone listened. Name the tiers, the hero moments, the dips and their positions, and where the loudest moment sits, so the user knows what to listen for.
+6. Say it plainly in the reply: measured, not heard. "Listened to" is its own status, separate from implemented, checked by running, seen in frames and checked in motion; it stays unchecked unless someone listened. Name the tiers, the hero moments, the breaths and their positions, and where the loudest moment sits, so the user knows what to listen for.
