@@ -8,6 +8,7 @@ end to end.
     .venv/bin/python audio/demo.py ambient_pulse --beatless     # the same form with no beat
     .venv/bin/python audio/demo.py all                          # every genre, for comparing
     .venv/bin/python audio/demo.py afrobeats --film             # a full film: out/demo-film/
+    .venv/bin/python audio/demo.py boom_bap --film --synth      # the same with the synth instead of samples
 """
 
 import argparse
@@ -26,11 +27,12 @@ from score import FPS, build, report  # noqa: E402
 KIT = Path(__file__).resolve().parent.parent
 
 
-def sketch(name, key="A", mode=None, bpm=None, seed=1, beat=True):
+def sketch(name, key="A", mode=None, bpm=None, seed=1, beat=True, instruments="samples"):
     g = GENRES[name]
     brief = {
         "genre": name, "bpm": bpm or g.tempos[0], "key": key, "mode": mode or g.modes[0], "seed": seed, "beat": beat,
-        "hook": {"seed": seed + 2, "contour": "arch"}, "dips": "auto",
+        "instruments": instruments,
+        "hook": {"seed": seed + 2, "contour": "arch"},
         "form": [
             {"name": "intro", "bars": 2, "energy": 0.4, "parts": ["pad", "hook_sparse", "hat", "shaker"]},
             {"name": "main", "bars": 4, "energy": 1.0, "parts": ["drums", "bass", "chords", "pad", "hook", "crash"]},
@@ -87,7 +89,7 @@ def demo_cues(brief: dict) -> list[dict]:
     return sorted(c, key=lambda x: x["frame"])
 
 
-def film(genre=None, key=None, mode=None, bpm=None, seed=None, beat=True, out=Path("out")):
+def film(genre=None, key=None, mode=None, bpm=None, seed=None, beat=True, out=Path("out"), instruments=None):
     """The kit's example brief (src/music.json), optionally re-cut, with demo_cues, into out/demo-film."""
     brief = json.loads((KIT / "src" / "music.json").read_text())
     if genre:
@@ -95,7 +97,10 @@ def film(genre=None, key=None, mode=None, bpm=None, seed=None, beat=True, out=Pa
         brief.update(genre=genre, bpm=bpm or g.tempos[0], mode=mode or g.modes[0], palette={}, drums={})
     brief.update({k: v for k, v in dict(key=key, mode=mode, bpm=bpm, seed=seed).items() if v is not None})
     brief["beat"] = beat
-    root = out / f"demo-film-{brief['genre']}{'' if beat else '-beatless'}"
+    if instruments:
+        brief["instruments"] = instruments
+    tag = "-synth" if brief.get("instruments") == "synth" else "-samples"
+    root = out / f"demo-film-{brief['genre']}{'' if beat else '-beatless'}{tag}"
     (root / "src").mkdir(parents=True, exist_ok=True)
     cues = demo_cues(brief)
     (root / "src" / "music.json").write_text(json.dumps(brief, indent=1))
@@ -117,15 +122,18 @@ if __name__ == "__main__":
     ap.add_argument("--seed", type=int)
     ap.add_argument("--beatless", action="store_true", help="the same form with no drums, rubato")
     ap.add_argument("--film", action="store_true", help="render a whole film with sample cues into out/demo-film-<genre>/")
+    ap.add_argument("--samples", action="store_true", help="sampled instruments (the default when the library exists)")
+    ap.add_argument("--synth", action="store_true", help="the synth instead of sampled instruments")
     ap.add_argument("--out", default="out")
     a = ap.parse_args()
     Path(a.out).mkdir(exist_ok=True)
     if a.film:
-        film(None if a.genre == "example" else a.genre, a.key, a.mode, a.bpm, a.seed, not a.beatless, Path(a.out))
+        film(None if a.genre == "example" else a.genre, a.key, a.mode, a.bpm, a.seed, not a.beatless, Path(a.out),
+             "synth" if a.synth else "samples" if a.samples else None)
         sys.exit(0)
     for name in (GENRES if a.genre == "all" else [a.genre]):
-        x = sketch(name, a.key or "A", a.mode, a.bpm, a.seed or 1, not a.beatless)
+        x = sketch(name, a.key or "A", a.mode, a.bpm, a.seed or 1, not a.beatless, "synth" if a.synth else "samples")
         assert np.isfinite(x).all(), name
-        tag = f"demo-{name}{'-beatless' if a.beatless else ''}.wav"
+        tag = f"demo-{name}{'-beatless' if a.beatless else ''}{'-synth' if a.synth else ''}.wav"
         soundfile.write(Path(a.out) / tag, x.T.astype(np.float32), dsp.SR, subtype="PCM_24")
         print(f"{name:18s} {GENRES[name].tempos[0] if not a.bpm else a.bpm:7.2f} BPM  {dsp.rms_db(x):6.1f} dB RMS  peak {dsp.true_peak(x):5.2f} dBTP")
