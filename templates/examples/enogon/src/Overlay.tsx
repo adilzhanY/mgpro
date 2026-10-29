@@ -296,7 +296,7 @@ function Summary({ frame }: { frame: number }) {
 function EndCard({ frame }: { frame: number }) {
   if (frame < F.logo) return null;
   const swap = 1;
-  const settle = prog(frame, F.logo + 4, F.logo + 74, EASE.standard);
+  const settle = prog(frame, F.logo + 4, F.logo + 60, EASE.standard);
   // From the 3D cube's size and place on screen to the lockup. The logo's own stroke sits
   // outside the cube's faces by half its width, so its viewBox is a little larger than the cube.
   const r = cubeRect();
@@ -312,11 +312,6 @@ function EndCard({ frame }: { frame: number }) {
   const reveal = prog(frame, F.word, F.word + 34, EASE.out);
   return (
     <div style={{ position: "absolute", inset: 0, opacity: fade }}>
-      <svg style={{ position: "absolute", left: cx, top: cy, opacity: swap }} width={wNow} height={hNow} viewBox="-2 -2 107.06 123">
-        <path d={CUBE.top} fill={C.apricot500} stroke={C.ink} strokeWidth={4.01} strokeLinejoin="round" />
-        <path d={CUBE.right} fill={C.tuerkis500} stroke={C.ink} strokeWidth={4.01} strokeLinejoin="round" />
-        <path d={CUBE.left} fill={C.paper} stroke={C.ink} strokeWidth={4.01} strokeLinejoin="round" />
-      </svg>
       <div
         style={{
           position: "absolute",
@@ -334,6 +329,11 @@ function EndCard({ frame }: { frame: number }) {
       >
         Enogon
       </div>
+      <svg style={{ position: "absolute", left: cx, top: cy, opacity: swap }} width={wNow} height={hNow} viewBox="-2 -2 107.06 123">
+        <path d={CUBE.top} fill={C.apricot500} stroke={C.ink} strokeWidth={4.01} strokeLinejoin="round" />
+        <path d={CUBE.right} fill={C.tuerkis500} stroke={C.ink} strokeWidth={4.01} strokeLinejoin="round" />
+        <path d={CUBE.left} fill={C.paper} stroke={C.ink} strokeWidth={4.01} strokeLinejoin="round" />
+      </svg>
       <div style={{ position: "absolute", top: 640, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 26 }}>
         <div style={{ display: "flex" }}>
           <Word text="Grundriss rein." frame={frame} start={F.tag} size={58} />

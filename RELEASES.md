@@ -20,6 +20,10 @@ To see what changed between two versions: `git diff v1.0.0 v2.0.0 --stat`. To go
 
 Every film records the skill version it was made with in its `SCRIPT.md` header and in `music/registry.json` (`"mgpro": "X.Y.Z"`), so a later review knows which rules the film followed.
 
+## 3.0.1 (2026-10-29)
+
+Enogon example: the lockup now waits for the cube to settle and the wordmark slides out from behind it (it had overlapped the moving cube for a few frames).
+
 ## 3.0.0 (2026-10-29)
 
 A major release from the user's review of the Enogon film: films now sound and move differently by default.

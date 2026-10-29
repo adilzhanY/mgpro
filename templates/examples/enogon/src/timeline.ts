@@ -55,9 +55,9 @@ export const F = {
   fold: 1232,
   lid: 1276,
   logo: 1318,
-  word: 1350,
-  tag: 1374,
-  url: 1388,
+  word: 1370,
+  tag: 1392,
+  url: 1404,
   fade: 1490,
   morph: 1214,
 } as const;

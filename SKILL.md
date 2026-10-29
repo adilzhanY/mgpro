@@ -3,7 +3,7 @@ name: mgpro
 description: Motion graphics pro. Make Apple-style commercial videos (product ads, launch films, promo reels, app trailers, animated explainers) entirely in code with Remotion, React and three.js, with an original score and frame-exact sound design. Works for any product (desktop and web apps, mobile apps, AI tools, consumer and B2B), light or dark brands. It starts by asking where the video will be shown (social feeds, YouTube or website, app store page, TV) and shapes length, frame size, safe zones and rules to that destination. Use when the user asks for a motion graphics video, an ad or commercial for their product, a promo, launch or app store video, kinetic typography, an animated product demo, or music and sound effects for a video.
 argument-hint: <what the video sells, and where it will be shown if known>
 metadata:
-  version: "3.0.0"
+  version: "3.0.1"
 ---
 
 # mgpro: motion graphics pro
