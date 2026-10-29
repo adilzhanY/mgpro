@@ -6,7 +6,7 @@ import { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeometry.js";
 import { C } from "./brand";
 import type { Cam } from "./camera";
-import { RIDGE, buildDG, buildRoof, buildSlab, buildWall, outerQuad, toGeometry, W3, WAVE, waveDelay } from "./geo";
+import { buildDG, buildRoof, buildSlab, buildWall, outerQuad, toGeometry, W3, WAVE, waveDelay } from "./geo";
 import { EASE, clamp, mix, prog, sp } from "./lib";
 import { cubeRect } from "./cubeRect";
 import { FOOTPRINT, LEVEL, OPENINGS, OUTER_WALLS, STOREY_H, wallById, wallLength, wallPieces } from "./plan";
@@ -157,27 +157,25 @@ export function Scene3D({ frame, cam }: { frame: number; cam: Cam }) {
   // Upper storeys drop in with weight and settle (only results overshoot).
   const land = (start: number) => {
     const t = sp(frame, start - 22, "settle");
-    return { y: (1 - t) * 4.2, on: frame >= start - 22 ? 1 : 0 };
+    return { y: (1 - t) * 3.2, on: frame >= start - 22 ? 1 : 0 };
   };
   const s1 = land(F.land1);
   const s2 = land(F.land2);
   const s3 = land(F.land3);
-  const roofT = frame < F.roofHover ? 0 : frame < F.roofLand ? 0.25 * prog(frame, F.roofHover, F.roofLand, EASE.out) : 0.25 + 0.75 * sp(frame, F.roofLand - 8, "settle");
-  const roofY = (1 - roofT) * 4.2;
+  // The roof falls in one move and lands with the storeys' weight: no hover.
+  const roof3 = land(F.roofLand);
 
   const selOn = prog(frame, F.click, F.click + 8) * (1 - prog(frame, F.title5Out, F.title5Out + 20));
   const grow = prog(frame, F.type + 6, F.type + 40, EASE.out) * (1 - prog(frame, F.title5Out, F.title5Out + 20));
 
-  // End: the house fades, the cube grows out of its bounding box.
-  const morph = prog(frame, F.morph, F.morph + 70, EASE.inOut);
-  const houseOn = 1 - prog(frame, F.morph + 30, F.morph + 70);
-  const top = 3 * LEVEL + RIDGE;
+  // End: a box folds up around the model and closes; the house stays solid inside it.
+  const houseOn = frame < F.lid + 30 ? 1 : 0;
 
   return (
     <ThreeCanvas flat width={W} height={H} gl={{ antialias: true, alpha: true }} style={{ position: "absolute", inset: 0 }}>
       <Rig cam={cam} />
       {houseOn > 0.001 && (
-        <group scale={[1 - 0.35 * morph, 1 - 0.35 * morph, 1 - 0.35 * morph]}>
+        <group>
           {frame >= F.egRise && <Storey index={0} frame={frame} rise={rise} />}
           {s1.on > 0 && (
             <group position={[0, LEVEL + s1.y, 0]}>
@@ -197,8 +195,8 @@ export function Scene3D({ frame, cam }: { frame: number; cam: Cam }) {
               <Ink positions={dg.lines} />
             </group>
           )}
-          {frame >= F.roofHover && (
-            <group position={[0, 3 * LEVEL + roofY, 0]}>
+          {roof3.on > 0 && (
+            <group position={[0, 3 * LEVEL + roof3.y, 0]}>
               <Solid built={roof.solid} />
               <Ink positions={roof.solid.lines} />
               <Ink positions={roof.hatch} color={C.apricot600} width={1.2} />
@@ -207,38 +205,57 @@ export function Scene3D({ frame, cam }: { frame: number; cam: Cam }) {
           <Selection on={selOn} grow={grow} />
         </group>
       )}
-      <Cube frame={frame} morph={morph} houseTop={top} inkAtSwap={(4.01 / 123) * cubeRect().h} />
+      <PackBox frame={frame} inkAtSwap={(4.01 / 123) * cubeRect().h} />
     </ThreeCanvas>
   );
 }
 
-/** The Enogon cube in 3D: top apricot, east (right) Türkis, south (left) white, black edges. */
-function Cube({ frame, morph, houseTop, inkAtSwap }: { frame: number; morph: number; houseTop: number; inkAtSwap: number }) {
-  const mats = useMemo(() => {
-    const m = (c: string) => new THREE.MeshBasicMaterial({ color: c, transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
-    // Box face order: +x, -x, +y, -y, +z, -z
-    return [m(C.tuerkis500), m(C.tuerkis300), m(C.apricot500), m(C.tuerkis300), m(C.paper), m(C.tuerkis300)];
-  }, []);
-  const box = useMemo(() => new THREE.BoxGeometry(1, 1, 1), []);
-  const edges = useMemo(() => Array.from(new THREE.EdgesGeometry(box).attributes.position!.array as Float32Array), [box]);
-  if (morph <= 0.001) return null;
-  // From the house's bounding box to the cube; it hands over to the flat logo at F.logo.
+/**
+ * Export packs the model: the box's net is drawn flat on the ground around the house, its four
+ * sides fold up one after the other, the lid closes, and the closed box is the Enogon cube (top
+ * apricot, east Türkis, south white). Everything stays opaque: no crossfade, no see-through.
+ */
+function PackBox({ frame, inkAtSwap }: { frame: number; inkAtSwap: number }) {
   const S = CUBE_S;
-  if (frame >= F.logo + 6) return null;
-  const sx = 12.4 + (S - 12.4) * morph;
-  const sy = houseTop + (S - houseTop) * morph;
-  const sz = 9.95 + (S - 9.95) * morph;
-  const cy = sy / 2;
-  const o = clamp(morph * 3) * (1 - prog(frame, F.logo, F.logo + 6));
-  const ink = mix(2.4, inkAtSwap, prog(frame, F.morph + 20, F.logo));
-  for (const m of mats) m.opacity = o;
-  void frame;
+  const mats = useMemo(() => {
+    const m = (c: string) => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 1.5 });
+    return { south: m(C.paper), east: m(C.tuerkis500), north: m(C.tuerkis300), west: m(C.tuerkis300), lid: m(C.apricot500), floor: m(C.tuerkis100) };
+  }, []);
+  const side = useMemo(() => new THREE.PlaneGeometry(S, S).translate(0, S / 2, 0), [S]);
+  const lid = useMemo(() => new THREE.PlaneGeometry(S, S).rotateX(-Math.PI / 2).translate(0, 0, S / 2), [S]);
+  const floor = useMemo(() => new THREE.PlaneGeometry(S, S).rotateX(-Math.PI / 2).translate(0, 0.02, 0), [S]);
+  const sideEdge = useMemo(() => [-S / 2, 0, 0, S / 2, 0, 0, S / 2, 0, 0, S / 2, S, 0, S / 2, S, 0, -S / 2, S, 0, -S / 2, S, 0, -S / 2, 0, 0], [S]);
+  const lidEdge = useMemo(() => [-S / 2, 0, 0, S / 2, 0, 0, S / 2, 0, 0, S / 2, 0, S, S / 2, 0, S, -S / 2, 0, S, -S / 2, 0, S, -S / 2, 0, 0], [S]);
+  if (frame < F.net || frame >= F.logo + 2) return null;
+  // The net is drawn flat: each panel grows out from its hinge.
+  const grow = prog(frame, F.net, F.net + 14, EASE.out);
+  const ink = mix(2.2, inkAtSwap, prog(frame, F.lid, F.logo, EASE.inOut));
+  const sides: { key: keyof typeof mats; yaw: number; order: number }[] = [
+    { key: "south", yaw: 0, order: 0 },
+    { key: "east", yaw: Math.PI / 2, order: 1 },
+    { key: "north", yaw: Math.PI, order: 2 },
+    { key: "west", yaw: -Math.PI / 2, order: 3 },
+  ];
+  // Each side folds up with a spring that settles (a closing box is a result).
+  const angle = (order: number) => (Math.PI / 2) * (1 - sp(frame, F.fold + order * 7, "settle"));
+  const lidAngle = -(Math.PI / 2) * (1 - sp(frame, F.lid, "settle"));
   return (
-    <group position={[0, cy, 0]} scale={[sx, sy, sz]}>
-      <mesh geometry={box} material={mats} />
-      <group>
-        <Ink positions={edges} width={ink} opacity={o} />
-      </group>
+    <group>
+      <mesh geometry={floor} material={mats.floor} scale={[grow, 1, grow]} />
+      {sides.map(({ key, yaw, order }) => (
+        <group key={key} rotation={[0, yaw, 0]}>
+          <group position={[0, 0, S / 2]} rotation={[angle(order), 0, 0]} scale={[1, grow, 1]}>
+            <mesh geometry={side} material={mats[key]} />
+            <Ink positions={sideEdge} width={ink} />
+          </group>
+        </group>
+      ))}
+      {frame >= F.fold + 20 && (
+        <group position={[0, S, -S / 2]} rotation={[lidAngle, 0, 0]}>
+          <mesh geometry={lid} material={mats.lid} />
+          <Ink positions={lidEdge} width={ink} />
+        </group>
+      )}
     </group>
   );
 }

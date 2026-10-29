@@ -4,7 +4,8 @@ import { project, threeCamera } from "./camera";
 import type { Cam } from "./camera";
 import { EASE, clamp, enter, exit, inOut, mix, prog, sp } from "./lib";
 import { cubeRect } from "./cubeRect";
-import { DOOR_AT, INNER_AT, OUTER_AT, ROOM_AT, reticleAt } from "./PlanLayer";
+import { BUTTON, cardRect } from "./cursorTrack";
+import { DOOR_AT, INNER_AT, OUTER_AT, ROOM_AT } from "./PlanLayer";
 import { CENTER, COUNTS, FOOTPRINT, INNER_WALLS, OPENINGS, OUTER_WALLS } from "./plan";
 import { F } from "./timeline";
 
@@ -49,22 +50,12 @@ const row = (children: ReactNode) => <div style={{ display: "flex", alignItems: 
 const box = (extra: CSSProperties = {}): CSSProperties => ({ background: C.paper, border: `1.5px solid ${C.ink}`, ...extra });
 const label = (extra: CSSProperties = {}): CSSProperties => ({ fontFamily: MONO, fontSize: 16, letterSpacing: "0.12em", textTransform: "uppercase", color: C.ink, ...extra });
 
-/** Where the dragged file card is, in screen pixels: it follows the cursor. */
-export function cardRect(frame: number) {
-  const start = { x: 120, y: 600 };
-  const end = { x: 1092, y: 456 };
-  const t = prog(frame, F.grab + 4, F.release - 4, EASE.jerk);
-  const lift = prog(frame, F.grab, F.grab + 8) * (1 - prog(frame, F.release - 6, F.release));
-  const s = 1 + 0.04 * lift;
-  return { x: mix(start.x, end.x, t), y: mix(start.y, end.y, t) - 6 * lift, w: 260 * s, h: 196 * s, lift };
-}
-
 function FileCard({ frame }: { frame: number }) {
   if (frame >= F.release) return null;
   const r = cardRect(frame);
   const e = enter(frame, 14);
   return (
-    <div style={{ position: "absolute", left: r.x, top: r.y, width: r.w, ...e, filter: undefined }}>
+    <div style={{ position: "absolute", left: r.x, top: r.y, width: r.w, ...e, filter: undefined, transform: `${e.transform} rotate(${r.tilt}deg)`, transformOrigin: "50% 20%" }}>
       <div style={{ ...box({ height: r.h, boxShadow: `0 ${6 + 18 * r.lift}px ${18 + 30 * r.lift}px rgba(0,0,0,${0.08 + 0.1 * r.lift})`, background: "#fbfaf6", overflow: "hidden" }) }}>
         <svg width={r.w} height={r.h} viewBox="0 0 200 150" preserveAspectRatio="xMidYMid meet">
           <g transform="translate(40 20) scale(9)" fill="none" stroke="#3b3b3b" strokeWidth={0.18}>
@@ -117,29 +108,6 @@ function DropZone({ frame, cam }: { frame: number; cam: Cam }) {
   );
 }
 
-/** The AI's pen: a drafting crosshair with the length it is measuring. */
-function Reticle({ frame, cam }: { frame: number; cam: Cam }) {
-  const r = reticleAt(frame, cam);
-  if (!r) return null;
-  const end = prog(frame, F.innerStart + INNER_WALLS.length * F.innerStep + 14, F.innerStart + INNER_WALLS.length * F.innerStep + 26);
-  const on = prog(frame, OUTER_AT[0]!, OUTER_AT[0]! + 8) * (1 - end);
-  if (on <= 0) return null;
-  const outer = OUTER_WALLS.find((w) => w.id === r.id);
-  // Outer walls report their outer face length, the way the product dimensions them.
-  const i = outer ? OUTER_WALLS.indexOf(outer) : -1;
-  const len = i >= 0 ? Math.hypot(FOOTPRINT[(i + 1) % FOOTPRINT.length]!.x - FOOTPRINT[i]!.x, FOOTPRINT[(i + 1) % FOOTPRINT.length]!.y - FOOTPRINT[i]!.y) * (r.length / Math.max(0.001, Math.hypot(outer!.b.x - outer!.a.x, outer!.b.y - outer!.a.y))) : r.length;
-  return (
-    <div style={{ position: "absolute", left: r.x, top: r.y, opacity: on }}>
-      <div style={{ position: "absolute", left: -34, top: -0.75, width: 68, height: 1.5, background: C.ink }} />
-      <div style={{ position: "absolute", left: -0.75, top: -34, width: 1.5, height: 68, background: C.ink }} />
-      <div style={{ position: "absolute", left: -7, top: -7, width: 14, height: 14, border: `1.5px solid ${C.ink}`, background: C.paper }} />
-      <div style={{ position: "absolute", left: r.x > 1560 ? undefined : 22, right: r.x > 1560 ? 22 : undefined, top: 18, background: C.ink, color: C.paper, fontFamily: MONO, fontSize: 21, padding: "6px 11px", whiteSpace: "nowrap" }}>
-        {r.id} · {de(len)} m
-      </div>
-    </div>
-  );
-}
-
 function Counter({ name, value, frame, start }: { name: string; value: number; frame: number; start: number }) {
   const e = enter(frame, start);
   return (
@@ -154,17 +122,17 @@ const countBy = (frame: number, ats: number[]) => ats.filter((a) => frame >= a +
 
 function Counters({ frame }: { frame: number }) {
   const out = exit(frame, F.title2Out);
-  if (frame < OUTER_AT[0]! || out.opacity <= 0) return null;
-  const walls = countBy(frame, [...OUTER_AT.map((a) => a + 14), ...INNER_AT.map((a) => a + 8)]);
-  const doors = countBy(frame, DOOR_AT.map((a) => a + 8));
-  const windows = OUTER_WALLS.reduce((n, w, i) => n + (frame >= OUTER_AT[i]! + 18 ? OPENINGS.filter((o) => o.wall === w.id && o.kind === "window").length : 0), 0);
-  const rooms = countBy(frame, ROOM_AT.map((a) => a + 10));
+  if (frame < F.traceStart || out.opacity <= 0) return null;
+  const walls = countBy(frame, [...OUTER_AT, ...INNER_AT.map((a) => a + F.innerLen)]);
+  const doors = countBy(frame, DOOR_AT.map((a) => a + 6));
+  const windows = frame >= F.doorStart ? Math.min(OPENINGS.filter((o) => o.kind === "window").length, Math.max(0, Math.floor((frame - F.doorStart) / 2))) : 0;
+  const rooms = countBy(frame, ROOM_AT.map((a) => a + 6));
   return (
     <div style={{ position: "absolute", left: M, bottom: M, display: "grid", gridTemplateColumns: "190px 190px", gap: 14, ...out }}>
-      <Counter name="Wände" value={walls} frame={frame} start={OUTER_AT[0]!} />
-      <Counter name="Fenster" value={windows} frame={frame} start={OUTER_AT[0]! + 4} />
-      <Counter name="Türen" value={doors} frame={frame} start={DOOR_AT[0]! - 6} />
-      <Counter name="Räume" value={rooms} frame={frame} start={ROOM_AT[0]! - 6} />
+      <Counter name="Wände" value={walls} frame={frame} start={F.traceStart} />
+      <Counter name="Fenster" value={windows} frame={frame} start={F.traceStart + 4} />
+      <Counter name="Türen" value={doors} frame={frame} start={F.doorStart - 6} />
+      <Counter name="Räume" value={rooms} frame={frame} start={F.roomStart - 6} />
     </div>
   );
 }
@@ -244,7 +212,6 @@ function PropertyCard({ frame }: { frame: number }) {
   );
 }
 
-export const BUTTON = { x: 1236, y: 560, w: 520, h: 120 };
 
 function ExportButton({ frame }: { frame: number }) {
   const e = inOut(frame, F.button, F.title6Out);
@@ -328,8 +295,8 @@ function Summary({ frame }: { frame: number }) {
 /** The end card: the cube (handed over from 3D), the wordmark, the line, the address. */
 function EndCard({ frame }: { frame: number }) {
   if (frame < F.logo) return null;
-  const swap = prog(frame, F.logo, F.logo + 6);
-  const settle = prog(frame, F.logo + 8, F.word + 24, EASE.inOut);
+  const swap = 1;
+  const settle = prog(frame, F.logo + 4, F.logo + 74, EASE.standard);
   // From the 3D cube's size and place on screen to the lockup. The logo's own stroke sits
   // outside the cube's faces by half its width, so its viewBox is a little larger than the cube.
   const r = cubeRect();
@@ -342,7 +309,7 @@ function EndCard({ frame }: { frame: number }) {
   const cx = mix(r.x + r.w / 2 - wNow / 2, x1, settle);
   const cy = mix(r.y + r.h / 2 - hNow / 2, 360 - h1 / 2 + 8, settle);
   const fade = 1 - prog(frame, F.fade, F.fade + 12);
-  const reveal = prog(frame, F.word, F.word + 30, EASE.out);
+  const reveal = prog(frame, F.word, F.word + 34, EASE.out);
   return (
     <div style={{ position: "absolute", inset: 0, opacity: fade }}>
       <svg style={{ position: "absolute", left: cx, top: cy, opacity: swap }} width={wNow} height={hNow} viewBox="-2 -2 107.06 123">
@@ -362,7 +329,7 @@ function EndCard({ frame }: { frame: number }) {
           letterSpacing: "-0.01em",
           color: C.ink,
           clipPath: `inset(0 ${100 - reveal * 100}% 0 0)`,
-          transform: `translateX(${(1 - reveal) * -24}px)`,
+          transform: `translateX(${(1 - reveal) * -60}px)`,
         }}
       >
         Enogon
@@ -386,7 +353,6 @@ export function Overlay({ frame, cam }: { frame: number; cam: Cam }) {
     <>
       <DropZone frame={frame} cam={cam} />
       <FileCard frame={frame} />
-      <Reticle frame={frame} cam={cam} />
       <Counters frame={frame} />
       <StoreyStack frame={frame} />
       <Dimensions frame={frame} cam={cam} />
@@ -401,7 +367,7 @@ export function Overlay({ frame, cam }: { frame: number; cam: Cam }) {
           {row(<><Word text="Die KI" frame={frame} start={F.title2} end={F.title2Out} size={64} /><Word text="erkennt" frame={frame} start={F.title2 + 4} end={F.title2Out} size={64} /></>)}
           {row(
             <>
-              <Word text="Wände." frame={frame} start={OUTER_AT[0]! + 6} end={F.title2Out} color={C.apricot600} />
+              <Word text="Wände." frame={frame} start={F.traceStart + 10} end={F.title2Out} color={C.apricot600} />
               <Word text="Türen." frame={frame} start={DOOR_AT[0]!} end={F.title2Out} />
               <Word text="Räume." frame={frame} start={ROOM_AT[0]!} end={F.title2Out} color={C.tuerkis500} />
             </>,

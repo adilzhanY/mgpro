@@ -1,63 +1,65 @@
 import type { Cam } from "./camera";
-import { BAR, BEAT, SECTION, at } from "./lib";
 
-/** Every event of the film, in film frames on the grid (102.86 BPM: a beat is 35 frames, a bar 140). */
+/** Every event of the film, in film frames (112.5 BPM: a beat is 32 frames, a bar 128). Scenes
+ * overlap: the next action starts while the last one settles, so nothing waits. */
 export const F = {
-  // Scene 1: Grundriss rein
-  zoneIn: 6,
-  title1: 30,
-  grab: at(0, 1.5),
-  release: at(1),
-  sheetLand: at(1, 1.5),
-  title1Out: at(1, 3.4),
-  // Scene 2: the AI draws
-  see: SECTION.scan!,
-  title2: SECTION.scan! + 12,
-  outerStart: at(2, 1),
-  outerStep: BEAT * 0.4,
-  innerStart: at(3, 0.6),
-  innerStep: BEAT / 4,
-  doorStart: at(3, 2.5),
-  doorStep: BEAT / 6,
-  roomStart: at(4, 0.5),
-  roomStep: BEAT / 5,
-  title2Out: SECTION.rise! - 14,
-  // Scene 3: storeys
-  tilt: SECTION.rise!,
-  egRise: at(5, 1),
-  egRiseLen: BAR,
-  title3: at(6, 2),
-  stack: at(6, 2),
-  land1: at(6, 3.5),
-  land2: at(7, 1.5),
-  land3: at(7, 3.5),
-  title3Out: SECTION.dip! - 4,
-  // Dip and the model
-  roofHover: at(8),
-  roofLand: SECTION.model!,
-  title4: SECTION.model! + 18,
-  title4Out: SECTION.edit! - 16,
-  // Scene 5: edit
-  title5: SECTION.edit! + 10,
-  hover: at(11, 2),
-  click: at(11, 2.6),
-  card: at(11, 2.8),
-  field: at(12, 1),
-  type: at(12, 1.4),
-  title5Out: SECTION.export! - 14,
-  // Scene 6: export
-  title6: SECTION.export! + 10,
-  button: SECTION.export! + 16,
-  press: at(14, 0),
-  done: at(14, 2.5),
-  title6Out: SECTION.end! - 14,
-  // Scene 7: end
-  morph: SECTION.end!,
-  logo: at(15, 3),
-  word: at(16, 0),
-  tag: at(16, 1),
-  url: at(16, 2),
-  fade: Math.round(17.5 * BAR) - 12,
+  // Hook: Grundriss rein (bar 0 to 1.25)
+  zoneIn: 2,
+  title1: 8,
+  grab: 40,
+  release: 108,
+  sheetLand: 134,
+  title1Out: 150,
+  // The AI reads the plan (bar 1.25 to 3.5)
+  title2: 162,
+  traceStart: 172,
+  traceLen: 64,
+  innerStart: 228,
+  innerStep: 6,
+  innerLen: 14,
+  doorStart: 262,
+  doorStep: 4,
+  roomStart: 298,
+  roomStep: 4,
+  thicken: 352,
+  title2Out: 418,
+  // Storeys (bar 3.5 to 6.5)
+  tilt: 404,
+  egRise: 458,
+  egRiseLen: 64,
+  title3: 500,
+  stack: 500,
+  land1: 548,
+  land2: 580,
+  land3: 612,
+  roofLand: 660,
+  title3Out: 690,
+  title4: 700,
+  title4Out: 820,
+  // Edit (bar 6.5 to 8.5)
+  title5: 838,
+  hover: 888,
+  click: 896,
+  card: 900,
+  field: 940,
+  type: 954,
+  title5Out: 1010,
+  // Export (bar 8.5 to 10)
+  title6: 1030,
+  button: 1034,
+  press: 1088,
+  done: 1142,
+  title6Out: 1196,
+  // Logo (bar 10 to 12.5)
+  net: 1214,
+  fold: 1232,
+  lid: 1276,
+  logo: 1318,
+  word: 1350,
+  tag: 1374,
+  url: 1388,
+  fade: 1490,
+  morph: 1214,
 } as const;
 
 /**
@@ -98,17 +100,17 @@ export function smooth(frame: number, xs: number[], ys: number[]) {
   return (2 * t3 - 3 * t2 + 1) * ys[i]! + (t3 - 2 * t2 + t) * h * m[i]! + (-2 * t3 + 3 * t2) * ys[i + 1]! + (t3 - t2) * h * m[i + 1]!;
 }
 
-const K = [0, 280, 700, 980, 1120, 1190, 1520, 1680, 1800, 1910, 2080, 2260, 2450];
-const AZ = [0, 0, 0, 24, 31, 35, 62, 16, 18, 27, 34, 45, 45];
-const EL = [89.9, 89.9, 89.9, 40, 36, 34, 23, 9, 10, 26, 30, 35.26, 35.26];
-const DIST = [31, 29, 28, 39, 41, 42, 41, 37, 38, 50, 52, 180, 186];
-const TX = [-4.4, -4.6, -4.4, -1.2, -0.6, -1.0, -2.4, 2.2, 2.2, 4.2, 4.4, 0, 0];
-const TY = [0, 0, 0, 4.2, 5.2, 5.0, 3.6, 7.9, 7.9, 7.0, 7.0, 4.5, 4.5];
-const TZ = [0, 0, 0, 0, 0, 0, 0, 4.4, 4.4, 0, 0, 0, 0];
+const K = [0, 160, 404, 600, 672, 790, 884, 980, 1036, 1130, 1214, 1318, 1504];
+const AZ = [0, 0, 0, 22, 30, 50, 16, 18, 26, 31, 34, 45, 45];
+const EL = [89.9, 89.9, 89.9, 40, 36, 26, 10, 11, 22, 28, 30, 35.26, 35.26];
+const DIST = [31, 29.5, 28, 50, 47, 41, 37, 38, 46, 50, 52, 336, 336];
+const TX = [-4.4, -4.6, -4.4, -3.4, -0.8, -2.4, 2.2, 2.2, 3.6, 4.2, 3.0, 0, 0];
+const TY = [0, 0, 0, 5.8, 5.6, 3.8, 7.9, 7.9, 7.0, 7.0, 7.5, 8, 8];
+const TZ = [0, 0, 0, 0, 0, 0, 4.4, 4.4, 1.0, 0, 0, 0, 0];
 const FOV = [30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 8, 8];
 
-/** The end cube: side and centre in world metres (Scene3D draws it, the end card matches it). */
-export const CUBE_S = 9;
+/** The box the model is packed into, which becomes the logo cube: side in metres, standing on the ground. */
+export const CUBE_S = 16;
 
 export function camAt(frame: number): Cam {
   return {

@@ -20,15 +20,42 @@ const W3 = (p: P): [number, number, number] => [p.x - CENTER.x, 0, CENTER.y - p.
 /** The paper sheet the plan was printed on, in plan metres. */
 const PAPER = { x0: -2.6, x1: 15.0, y0: -2.3, y1: 12.1 };
 
-/** When each wall is laid by the AI, and how far it has got. */
-export const OUTER_AT = OUTER_WALLS.map((_, i) => F.outerStart + i * F.outerStep);
+/** The AI's trace: one continuous line around the outer face, a corner handle popping as the
+ * line passes each corner (OUTER_AT), then the inner walls, the doors and the rooms. */
+const RING = [...FOOTPRINT, FOOTPRINT[0]!];
+const SEG = RING.slice(1).map((p, i) => Math.hypot(p.x - RING[i]!.x, p.y - RING[i]!.y));
+const TOTAL = SEG.reduce((a, b) => a + b, 0);
+const CUM = SEG.reduce<number[]>((acc, l) => [...acc, acc[acc.length - 1]! + l], [0]);
+export const OUTER_AT = CUM.slice(1).map((c) => Math.round(F.traceStart + (c / TOTAL) * F.traceLen));
 export const INNER_AT = INNER_WALLS.map((_, i) => F.innerStart + i * F.innerStep);
 const DOORS = OPENINGS.filter((o) => o.kind === "door");
 const WINDOWS = OPENINGS.filter((o) => o.kind === "window");
 export const DOOR_AT = DOORS.map((_, i) => F.doorStart + i * F.doorStep);
 export const ROOM_AT = ROOMS.map((_, i) => F.roomStart + i * F.roomStep);
-const LAY = 16; // frames to lay one exterior wall
-const LAY_IN = 9;
+const TRACE_EASE = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+/** The traced outline up to length d along the ring, as a polyline. */
+function ringTo(d: number): P[] {
+  const out: P[] = [RING[0]!];
+  for (let i = 0; i < SEG.length; i++) {
+    if (d >= CUM[i + 1]!) {
+      out.push(RING[i + 1]!);
+      continue;
+    }
+    const t = (d - CUM[i]!) / SEG[i]!;
+    out.push({ x: RING[i]!.x + (RING[i + 1]!.x - RING[i]!.x) * t, y: RING[i]!.y + (RING[i + 1]!.y - RING[i]!.y) * t });
+    break;
+  }
+  return out;
+}
+
+function Handle({ p, t, size = 15 }: { p: P; t: number; size?: number }) {
+  if (t <= 0) return null;
+  // Pops in with a small overshoot (a result), then sits still.
+  const k = t < 1 ? 1 + 0.35 * Math.sin(Math.PI * t) * (1 - t) : 1;
+  const s = size * Math.min(1, t * 1.6) * k;
+  return <rect x={u(p.x) - s / 2} y={v(p.y) - s / 2} width={s} height={s} fill={C.paper} stroke={C.ink} strokeWidth={1.8} />;
+}
 
 function wallPolys(w: Wall, s: number, outerIndex: number) {
   const L = wallLength(w) * s;
@@ -155,11 +182,13 @@ export function PlanLayer({ frame, cam, cardRect }: { frame: number; cam: Cam; c
   const lift = 1 - prog(frame, F.sheetLand - 6, F.sheetLand + 4);
 
   const gridOn = prog(frame, 0, 20) * (1 - prog(frame, F.morph, F.morph + 40));
-  const scanOn = paperShown ? 1 - prog(frame, F.roomStart - 30, F.roomStart + 50) : 0;
-  const paperOn = paperShown ? 1 - prog(frame, F.tilt + 40, F.tilt + 120) : 0;
-  const see = prog(frame, F.see, F.see + 40) * (1 - prog(frame, F.innerStart + 60, F.doorStart + 60));
+  // The scan dims as the AI starts reading it, and leaves as the lines thicken into walls.
+  const scanOn = paperShown ? 1 - 0.6 * prog(frame, F.traceStart - 8, F.traceStart + 12) - 0.4 * prog(frame, F.thicken, F.thicken + 24) : 0;
+  const paperOn = paperShown ? 1 - prog(frame, F.tilt + 30, F.tilt + 90) : 0;
+  const thick = prog(frame, F.thicken, F.thicken + 18, EASE.out);
+  const traceOn = 1 - prog(frame, F.thicken + 6, F.thicken + 24);
   const planOn = 1 - prog(frame, F.land1 + 10, F.land1 + 30);
-  const labelsOn = prog(frame, F.roomStart, F.roomStart + 30) * (1 - prog(frame, F.egRise, F.egRise + 30));
+  const labelsOn = 1 - prog(frame, F.egRise, F.egRise + 24);
 
   return (
     <>
@@ -207,79 +236,91 @@ export function PlanLayer({ frame, cam, cardRect }: { frame: number; cam: Cam; c
         <svg width={SW} height={SH} style={{ overflow: "visible" }}>
 
 
-          {/* The AI first sees the drawing: dashed construction lines through every wall. */}
-          <g opacity={see * planOn}>
-            {[...OUTER_WALLS, ...INNER_WALLS].map((w, i) => {
-              const L = wallLength(w);
-              const dx = (w.b.x - w.a.x) / L, dy = (w.b.y - w.a.y) / L;
-              const t = prog(frame, F.see + i * 1.6, F.see + i * 1.6 + 26, EASE.out);
-              const ext = 2.2;
-              const a = { x: w.a.x - dx * ext, y: w.a.y - dy * ext };
-              const len = (L + 2 * ext) * t;
-              const b = { x: a.x + dx * len, y: a.y + dy * len };
-              return <line key={w.id} x1={u(a.x)} y1={v(a.y)} x2={u(b.x)} y2={v(b.y)} stroke={C.ink} strokeWidth={1} strokeDasharray="7 6" opacity={0.55} />;
-            })}
-          </g>
-
-          {/* Rooms flood Türkis one after the other. */}
+          {/* Rooms flood one after the other, from their centre. */}
           <g opacity={planOn}>
             {ROOMS.map((r, i) => {
-              const t = prog(frame, ROOM_AT[i]!, ROOM_AT[i]! + 18, EASE.out);
+              const t = prog(frame, ROOM_AT[i]!, ROOM_AT[i]! + 14, EASE.out);
               if (t <= 0) return null;
               const c = roomCentre(r);
               const [x0, x1, y0, y1] = r.box;
               const sx = (x1 - x0) * t, sy = (y1 - y0) * t;
-              return <rect key={i} x={u(c.x - sx / 2)} y={v(c.y + sy / 2)} width={sx * K} height={sy * K} fill={C.tuerkis200} />;
+              const fill = r.name === "Treppe" ? C.tuerkis100 : r.name === "Bad" || r.name === "Küche" ? C.apricot100 : C.tuerkis200;
+              return <rect key={i} x={u(c.x - sx / 2)} y={v(c.y + sy / 2)} width={sx * K} height={sy * K} fill={fill} />;
             })}
           </g>
 
-          {/* Walls laid one by one, apricot with an ink edge, openings left open. */}
-          <g opacity={1 - prog(frame, F.egRise + 50, F.egRise + 80)}>
-            {OUTER_WALLS.map((w, i) => {
-              const s = prog(frame, OUTER_AT[i]!, OUTER_AT[i]! + LAY, EASE.standard);
-              return wallPolys(w, s, i).map((q, k) => <polygon key={`${i}-${k}`} points={pts(q)} fill={C.apricot300} stroke={C.ink} strokeWidth={1.8} strokeLinejoin="round" />);
-            })}
+          {/* Once traced, the lines thicken into walls: apricot with an ink edge, openings open. */}
+          <g opacity={thick * (1 - prog(frame, F.egRise + 40, F.egRise + 64))}>
+            {OUTER_WALLS.map((w, i) => wallPolys(w, 1, i).map((q, k) => <polygon key={`${i}-${k}`} points={pts(q)} fill={C.apricot300} stroke={C.ink} strokeWidth={1.8} strokeLinejoin="round" />))}
+            {INNER_WALLS.map((w, i) => wallPolys(w, 1, -1).map((q, k) => <polygon key={`i${i}-${k}`} points={pts(q)} fill={C.apricot300} stroke={C.ink} strokeWidth={1.4} strokeLinejoin="round" />))}
+          </g>
+
+          {/* The trace itself: a fine line runs round the outline, handles pop at the corners. */}
+          <g opacity={traceOn}>
+            <polyline points={pts(ringTo(TOTAL * TRACE_EASE(prog(frame, F.traceStart, F.traceStart + F.traceLen, (t) => t))))} fill="none" stroke={C.apricot600} strokeWidth={5.5} strokeLinejoin="miter" />
             {INNER_WALLS.map((w, i) => {
-              const s = prog(frame, INNER_AT[i]!, INNER_AT[i]! + LAY_IN, EASE.standard);
-              return wallPolys(w, s, -1).map((q, k) => <polygon key={`i${i}-${k}`} points={pts(q)} fill={C.apricot300} stroke={C.ink} strokeWidth={1.4} strokeLinejoin="round" />);
+              const t = prog(frame, INNER_AT[i]!, INNER_AT[i]! + F.innerLen, EASE.standard);
+              if (t <= 0) return null;
+              const b = onWall(w, wallLength(w) * t);
+              return (
+                <g key={w.id}>
+                  <line x1={u(w.a.x)} y1={v(w.a.y)} x2={u(b.x)} y2={v(b.y)} stroke={C.apricot600} strokeWidth={4} />
+                  <Handle p={w.a} t={prog(frame, INNER_AT[i]!, INNER_AT[i]! + 8)} size={11} />
+                  <Handle p={w.b} t={prog(frame, INNER_AT[i]! + F.innerLen - 2, INNER_AT[i]! + F.innerLen + 6)} size={11} />
+                </g>
+              );
             })}
-            <g opacity={planOn}>
-              {WINDOWS.map((o, i) => {
-                const wi = OUTER_WALLS.findIndex((w) => w.id === o.wall);
-                const t = prog(frame, OUTER_AT[wi]! + LAY, OUTER_AT[wi]! + LAY + 8);
-                if (t <= 0) return null;
-                const w = wallById(o.wall);
-                const L = wallLength(w);
-                const dx = (w.b.x - w.a.x) / L, dy = (w.b.y - w.a.y) / L;
-                const nx = -dy, ny = dx;
-                const a = onWall(w, o.at - o.width / 2), b = onWall(w, o.at + o.width / 2);
-                return (
-                  <g key={i} opacity={t}>
-                    {[-0.07, 0.07].map((k) => (
-                      <line key={k} x1={u(a.x + nx * k)} y1={v(a.y + ny * k)} x2={u(b.x + nx * k)} y2={v(b.y + ny * k)} stroke={C.ink} strokeWidth={1.2} />
-                    ))}
-                  </g>
-                );
-              })}
-              {DOORS.map((o, i) => (
-                <DoorSymbol key={i} o={o} color={C.ink} width={1.3} progress={prog(frame, DOOR_AT[i]!, DOOR_AT[i]! + 14, EASE.out)} />
-              ))}
-            </g>
+            {RING.slice(1).map((p, i) => (
+              <Handle key={i} p={p} t={prog(frame, OUTER_AT[i]! - 1, OUTER_AT[i]! + 9)} />
+            ))}
+            {(() => {
+              const t = prog(frame, F.traceStart, F.traceStart + F.traceLen, (x) => x);
+              if (t <= 0 || t >= 1) return null;
+              const pts2 = ringTo(TOTAL * TRACE_EASE(t));
+              const h = pts2[pts2.length - 1]!;
+              return <circle cx={u(h.x)} cy={v(h.y)} r={10} fill={C.apricot600} />;
+            })()}
           </g>
 
-          {/* Room names and areas, flat on the plan until the walls rise. */}
+          {/* Windows and doors: the symbols every plan uses. */}
+          <g opacity={planOn}>
+            {WINDOWS.map((o, i) => {
+              const t = prog(frame, F.doorStart + i * 2, F.doorStart + i * 2 + 8);
+              if (t <= 0) return null;
+              const w = wallById(o.wall);
+              const L = wallLength(w);
+              const dx = (w.b.x - w.a.x) / L, dy = (w.b.y - w.a.y) / L;
+              const nx = -dy, ny = dx;
+              const a = onWall(w, o.at - o.width / 2), b = onWall(w, o.at + o.width / 2);
+              return (
+                <g key={i} opacity={t}>
+                  {[-0.07, 0.07].map((k) => (
+                    <line key={k} x1={u(a.x + nx * k)} y1={v(a.y + ny * k)} x2={u(b.x + nx * k)} y2={v(b.y + ny * k)} stroke={C.ink} strokeWidth={1.2} />
+                  ))}
+                </g>
+              );
+            })}
+            {DOORS.map((o, i) => (
+              <DoorSymbol key={i} o={o} color={C.ink} width={1.4} progress={prog(frame, DOOR_AT[i]!, DOOR_AT[i]! + 12, EASE.out)} />
+            ))}
+          </g>
+
+          {/* Room tags in the product's own style: black label, white mono text. */}
           <g opacity={labelsOn}>
             {ROOMS.map((r, i) => {
-              const t = prog(frame, ROOM_AT[i]! + 6, ROOM_AT[i]! + 22, EASE.out);
+              const t = prog(frame, ROOM_AT[i]! + 4, ROOM_AT[i]! + 16, EASE.out);
+              if (t <= 0) return null;
               const c = roomCentre(r);
               const small = r.box[1] - r.box[0] < 2.2;
+              const text = small ? r.name.toUpperCase() : `${r.name.toUpperCase()} ${de(roomArea(r), 1)} m²`;
+              const fs = small ? 13 : 16;
+              const w = text.length * fs * 0.62 + 16;
+              const h = fs + 12;
               return (
-                <g key={i} opacity={t} transform={`translate(${u(c.x)} ${v(c.y) + 6 * (1 - t)})`}>
-                  <text y={-4} fontFamily={DISPLAY} fontWeight={600} fontSize={small ? 17 : 22} textAnchor="middle" fill={C.ink}>
-                    {r.name}
-                  </text>
-                  <text y={small ? 16 : 20} fontFamily={MONO} fontSize={small ? 13 : 16} textAnchor="middle" fill={C.graphit}>
-                    {de(roomArea(r), 1)} m²
+                <g key={i} opacity={t} transform={`translate(${u(c.x)} ${v(c.y) + 8 * (1 - t)})`}>
+                  <rect x={-w / 2} y={-h / 2} width={w} height={h} fill={C.ink} />
+                  <text y={fs * 0.36} fontFamily={MONO} fontSize={fs} textAnchor="middle" fill={C.paper} letterSpacing="0.04em">
+                    {text}
                   </text>
                 </g>
               );
@@ -291,19 +332,3 @@ export function PlanLayer({ frame, cam, cardRect }: { frame: number; cam: Cam; c
   );
 }
 
-/** The drafting reticle: where the AI's pen is, in screen pixels, and the length it reports. */
-export function reticleAt(frame: number, cam: Cam) {
-  const c3 = threeCamera(cam);
-  const all = [
-    ...OUTER_WALLS.map((w, i) => ({ w, at: OUTER_AT[i]!, len: LAY, outer: i })),
-    ...INNER_WALLS.map((w, i) => ({ w, at: INNER_AT[i]!, len: LAY_IN, outer: -1 })),
-  ];
-  const cur = [...all].reverse().find((x) => frame >= x.at);
-  if (!cur) return null;
-  const s = prog(frame, cur.at, cur.at + cur.len, EASE.standard);
-  const L = wallLength(cur.w);
-  const p = onWall(cur.w, L * s);
-  const scr = project(c3, W3(p));
-  const done = frame > all[all.length - 1]!.at + LAY_IN + 10;
-  return { x: scr.x, y: scr.y, length: L * s, done, id: cur.w.id, fresh: clamp((frame - cur.at) / 4) };
-}

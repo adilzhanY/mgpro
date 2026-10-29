@@ -1,3 +1,17 @@
+# Enogon v2 (mgpro 3.0.0), after the user's review of v1
+
+v1 (below, kept for the record) was rejected: AI-like music and sounds, audio holes from -24 dB dips, slow and boring (40.8 s, a 5 s building hold, a roof that hovered), a robotic cursor, chunky wall blocks instead of a traced line, and an x-ray crossfade from the house into the logo. v2 keeps the thread and the copy and changes the rest:
+
+- 25.1 s at 112.5 BPM (32 frames a beat); every scene overlaps the next; a visible change every 1 to 3 s.
+- The AI traces like Bauwerk's final ad, in Enogon's style: one continuous apricot line round the outline with square CAD handles at the corners, inner walls, door arcs, rooms with black tags, then the lines thicken into walls (about 3 s).
+- Storeys land 0.5 s apart, the roof falls in one move; "Ihr Gebäude, in 3D." holds 1.8 s with dimensions.
+- The cursor follows a spring (Cap's mellow preset), tilts with speed, smears when fast, squashes on presses, enters and leaves through the frame edges; the dragged card rides it and tilts.
+- Export packs the model: the box net is laid flat around the house, four sides fold up, the lid closes, the closed box is the Enogon cube; one opaque move; the logo holds 1.5 s.
+- Score: bossa_electronica in F major on recorded CC0 instruments (no four on the floor, no dips); effects are recordings only (clicks, paper and wood thuds, swishes); the rooms fill as marimba notes; the sonic logo is C F A on vibes over a felt Fmaj7 on the logo frame.
+- Frames: `src/timeline.ts` (F); cues: `audio/cues.py` reads `src/events.json`.
+
+---
+
 # Enogon: "Grundriss rein, CAD-Modell raus." (mgpro 2.0.0)
 
 ## Brief

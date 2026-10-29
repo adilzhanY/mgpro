@@ -22,7 +22,17 @@ A standalone Remotion 4 project: copy the folder to `~/dev/<product>-video`, `np
 | `audio/dsp.py`, `instruments.py`, `grooves.py`, `theory.py`, `sfx.py` | the audio library: signal blocks, a large instrument set, 21 genres as data, keys, modes, chords and motifs, key aware effects |
 | `audio/demo.py` | 8 bar sketch of any genre, to choose before committing |
 | `audio/fingerprint.py` | checks the score against every earlier film in `music/registry.json` |
+| `audio/sampler.py`, `audio/sampler_map.json` | sampled instruments: a numpy SFZ player and the map from the engine's kinds (`keys:piano`, `kick:punch`, `pad:strings` ...) to recorded CC0 instruments; the default when the library is installed (`"instruments": "synth"` turns it off), see below and `audio/SAMPLER.txt` |
+| `audio/fetch_instruments.sh` | downloads the sample instruments (CC0, pinned commits) to `/games/mgpro/instruments` |
 | `prep/xcursor.py` | extract a Linux Xcursor theme to PNGs and hotspots |
+
+## Sampled instruments
+
+Recorded instruments are the default when the library is installed (`"instruments": "samples"` in `src/music.json`; `"synth"` forces the synth): every part whose kind is in `audio/sampler_map.json` is performed by recorded instruments (Kawai grand, Osiris una corda piano as `felt`, VSCO 2 CE string sections in sustain, spiccato and pizzicato, a solo cello, VCSL marimba, vibraphone, glockenspiel and kalimba, an archtop guitar, upright and electric bass, the Virtuosity jazz kit with round robins, hand percussion), placed in a Voxengo room by convolution. Kinds without a recording (808, reese, supersaw, epiano, organ ...) stay synthesized, and without the library everything falls back to the synth with a message.
+
+1. Fetch once: `audio/fetch_instruments.sh` (about 1.3 GB as FLAC in `/games/mgpro/instruments`, or pass another folder and set `MGPRO_INSTRUMENTS`). It stops if `/` has under 3 GB free or the target disk under 8 GB. Licences per source are in `SOURCES.txt` there: all CC0 1.0 except the Voxengo impulse responses (free for any use, not to be redistributed).
+2. Try it: `audio/demo.py boom_bap --film` (add `--synth` to compare), `audio/sampler.py --list`, `audio/sampler.py --demo keys:felt`.
+3. Change a kind per film with `"samples_map": {"keys:piano": "felt", "lead:cello": "cello"}`. New kinds that exist only as samples: `felt`, `grand`, `upright_piano` (keys), `cello`, `pizz` (lead), `pizz` (bass, contrabass pizzicato).
 
 ## `examples/`: three finished films
 

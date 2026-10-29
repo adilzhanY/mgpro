@@ -1,59 +1,68 @@
 {
  "film": "enogon",
- "genre": "cinematic_pulse",
- "bpm": 102.86,
- "key": "Eb",
- "mode": "lydian",
- "mood": "wonder",
- "seed": 1702,
- "length": 40.83,
- "character": "paper",
- "signature": "a 16th note string ostinato like a pen running along a ruler, a four note mallet hook that becomes the logo sting, taiko only when the roof lands",
+ "genre": "bossa_electronica",
+ "bpm": 112.5,
+ "key": "F",
+ "mode": "ionian",
+ "mood": "dreamy",
+ "seed": 2911,
+ "length": 25.07,
+ "character": "wood",
+ "signature": "a live bossa kit on rim and shaker, upright bass, guitar comping and a pizzicato hook; the rooms fill as marimba notes; the logo lands on a rising C F A on vibes over a felt Fmaj7",
  "form": [
   {
-   "name": "open",
-   "bars": 2,
-   "energy": 0.35,
+   "name": "hook",
+   "bars": 1.25,
+   "energy": 0.5,
    "parts": [
     "chords",
+    "bass",
+    "shaker",
     "pad"
    ]
   },
   {
-   "name": "scan",
+   "name": "trace",
+   "bars": 2.25,
+   "energy": 0.65,
+   "parts": [
+    "chords",
+    "bass",
+    "rim",
+    "shaker",
+    "pad"
+   ]
+  },
+  {
+   "name": "build",
    "bars": 3,
-   "energy": 0.55,
+   "energy": 0.85,
    "parts": [
+    "drums",
+    "bass",
     "chords",
     "pad",
-    "bass",
-    "hat"
+    "hook_sparse",
+    "shaker"
    ]
   },
   {
-   "name": "rise",
-   "bars": 3.375,
-   "energy": 0.75,
+   "name": "edit",
+   "bars": 1.5,
+   "energy": 0.7,
    "parts": [
+    "drums",
+    "bass",
     "chords",
+    "hook_sparse",
     "pad",
-    "bass",
-    "tom",
-    "hook_sparse"
+    "shaker"
    ]
   },
   {
-   "name": "dip",
-   "bars": 0.125,
-   "energy": 0.0,
-   "parts": [
-    "dip"
-   ]
-  },
-  {
-   "name": "model",
-   "bars": 2.5,
-   "energy": 1.0,
+   "name": "export",
+   "bars": 1.5,
+   "energy": 0.9,
    "hero": true,
    "parts": [
     "drums",
@@ -61,71 +70,55 @@
     "chords",
     "pad",
     "hook",
-    "crash"
+    "fill",
+    "shaker"
    ]
   },
   {
-   "name": "edit",
-   "bars": 2,
-   "energy": 0.6,
+   "name": "logo",
+   "bars": 2.25,
+   "energy": 0.5,
    "parts": [
     "chords",
     "pad",
-    "bass",
-    "hook_sparse",
-    "hat"
-   ]
-  },
-  {
-   "name": "export",
-   "bars": 2,
-   "energy": 0.8,
-   "parts": [
-    "chords",
-    "pad",
-    "bass",
-    "tom",
-    "hat",
-    "fill"
-   ]
-  },
-  {
-   "name": "end",
-   "bars": 2.5,
-   "energy": 0.45,
-   "parts": [
-    "pad",
-    "hook",
     "bass"
    ]
   }
  ],
  "beat": true,
- "humanize_ms": 12,
+ "humanize_ms": 8,
  "opening": "soft",
- "dips": "auto",
+ "dips": 0,
  "lra": 6.0,
+ "samples": {
+  "enabled": true,
+  "jobs": [
+   "tap",
+   "click",
+   "card",
+   "swish"
+  ],
+  "layer": []
+ },
+ "palette": {
+  "kick": "acoustic",
+  "rim": "rim",
+  "shaker": "shaker",
+  "keys": "nylon",
+  "pad": "strings",
+  "lead": "pizz",
+  "bass": "upright"
+ },
+ "hook": {
+  "seed": 5,
+  "contour": "rise",
+  "notes": 4,
+  "low": 72
+ },
+ "instruments": "samples",
  "tone": {
   "centroid": 1800,
   "rolloff": 4000
  },
- "samples": {
-  "enabled": false,
-  "jobs": [],
-  "layer": []
- },
- "palette": {
-  "keys": "piano",
-  "pad": "strings",
-  "lead": "mallet",
-  "taiko": "taiko",
-  "tom": "tom",
-  "hat": "closed"
- },
- "hook": {
-  "seed": 11,
-  "contour": "rise",
-  "notes": 4,
-  "low": 70
- }
+ "bed": 0.5
 }

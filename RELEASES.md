@@ -20,6 +20,18 @@ To see what changed between two versions: `git diff v1.0.0 v2.0.0 --stat`. To go
 
 Every film records the skill version it was made with in its `SCRIPT.md` header and in `music/registry.json` (`"mgpro": "X.Y.Z"`), so a later review knows which rules the film followed.
 
+## 3.0.0 (2026-10-29)
+
+A major release from the user's review of the Enogon film: films now sound and move differently by default.
+
+- **Real instruments by default.** `sampler.py` plays the score on 1.3 GB of recorded CC0 instruments (VSCO 2 CE, VCSL, Virtuosity Drums, Karoryfer, Osiris Piano, FreePats) in a convolution room (`fetch_instruments.sh`, library in /games/mgpro/instruments); `"instruments": "samples"` is the default, the synth is the fallback. "notes" cues play real notes on a sampled instrument at a frame (sonic logos, musical accents).
+- **No more gain holes.** Automatic dips are off by default; a dip section is an arranged breath within 3 dB. The user heard the -24 dB dips as the audio breaking.
+- **Systematic feel.** A repeating per bar timing and accent template, velocity contours over phrases, pushes only on peaks and cadences, instead of random jitter.
+- **Recordings first for effects,** few of them; no synth pops, dings or bells.
+- **A second deep research run** (seven researchers: composition, AI tells and realism, transitions and feeling, sample libraries, logo reveals, pacing, cursor animation), in `research/ad-music-and-logo/`, taught into new `composition.md` and `logo-resolve.md` and into sound, music, craft (pacing), interaction (cursor), elements (fast trace, box fold), review (self checks) and lessons (Enogon review).
+- **The kit cursor** (`Cursor.tsx`): a spring follower (Cap presets), tilt with speed, motion blur ghosts, a press squash, rings only where they mean something, entries and exits through the frame edges.
+- **Enogon v2** replaces v1 in `templates/examples/enogon/` and in the registry.
+
 ## 2.0.0 (2026-10-27)
 
 A major release: the way films are made changed in three places.
