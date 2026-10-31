@@ -225,3 +225,21 @@ profile_vector, video_cuts, pro_stats(). It is a port of the research analyze.py
 - sound.md's effect recipes (click with a 380 Hz body, the 0.41 s whoosh, sub only impacts) describe
   the old synth.
 - The checks are measured, not heard. Nothing in this rework was listened to.
+
+
+10. Found recordings and story sounds (mgpro 3.1.0, 2026-10-31)
+---------------------------------------------------------------
+Cue fields, for premade sounds found per film (references/sfx-selection.md):
+  file        a recording, or a list of recordings rotated without an immediate repeat; looked up
+              in the film's public/ folder, then the CC0 library (~/.local/share/mgpro/sfx); the
+              silence before the first transient is cut (a 123 ms lead made a click land 7 frames
+              late), the peak normalised, the tail faded 5 ms
+  story       true: an action the story turns on; never ambient, never randomly skipped, high
+              passed at 170 Hz ("hp" changes it), and the music ducks under it
+  gain        a per cue multiplier
+music.json:
+  story_duck_db   [3.0]  how far the music steps aside under story cues (20 ms early, about 150 ms)
+Every found library file a cue played is copied into public/sfx/ with a licence line in
+public/sfx/ASSETS.txt (copy_found). Measure story sounds with the script in
+references/sfx-selection.md, section 11; the master limiter caps transient loudness, so past a
+point gain does nothing and the duck and a fuller recording are the levers.

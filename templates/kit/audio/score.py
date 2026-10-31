@@ -40,6 +40,7 @@ What it does beyond playing the brief, from 129 measured professional films
 from __future__ import annotations
 
 import argparse
+import os
 import json
 import sys
 from pathlib import Path
@@ -398,6 +399,18 @@ def render(brief: dict, cues: list[dict], seconds: float) -> tuple[np.ndarray, G
     # not duck under the kick).
     n = buses["kick"].n
     if perf:
+        # Musical cues: real notes on a sampled instrument at a picture frame (a sonic logo, rooms
+        # filling as notes of the chord). {"sound": "notes", "family": "keys", "kind": "marimba",
+        # "notes": [65, 69, 72], "spread": 0.09, "v": 0.7, "d": 0.8, "bus": "hook", "accent": [..]};
+        # spread is the time between notes in seconds (0 plays a chord).
+        for c in cues:
+            if c.get("sound") != "notes":
+                continue
+            t0 = c["frame"] / FPS
+            fam, kind = c.get("family", "keys"), c.get("kind", "marimba")
+            acc = c.get("accent", [1.0])
+            for j, m in enumerate(c["notes"]):
+                perf.note(c.get("bus", "hook"), fam, kind, t0 + c.get("spread", 0.0) * j, m, c.get("v", 0.7) * acc[j % len(acc)], c.get("d", 0.6), c.get("gain", 1.0), c.get("pan", 0.0))
         perf.render(buses, seconds, {"chords": pedal, "hook": []})
     duck = dsp.duck_curve(n, kick_times, depth=brief.get("pump", 0.12 if perf else 0.4)) if kick_times else np.ones(n)
     if perf:
@@ -598,30 +611,94 @@ def make(job: str, c: dict, key: Key, ch: str, weight: str):
     }[job]
 
 
+SFX_LIB = Path(os.environ.get("MGPRO_SFX", Path.home() / ".local/share/mgpro/sfx"))
+USED_FILES: set[str] = set()
+
+
+def copy_found(root: Path) -> int:
+    """Every found recording a cue played ("file"), copied into the film's public/sfx with a
+    licence line in public/sfx/ASSETS.txt (references/rights.md). Files already in public/ stay."""
+    import shutil
+
+    d = root / "public" / "sfx"
+    d.mkdir(parents=True, exist_ok=True)
+    out = d / "ASSETS.txt"
+    lines = out.read_text().splitlines() if out.exists() else ["file | pack | source page | licence"]
+    n = 0
+    for f in sorted(USED_FILES):
+        if (root / "public" / f).exists():
+            continue
+        src = SFX_LIB / f
+        name = f.replace("/", "__")
+        shutil.copy2(src, d / name)
+        pack = f.split("/")[0]
+        lic = "CC0 1.0" if pack.startswith(("kenney", "oga", "remotion")) else "see the pack's licence file"
+        line = f"public/sfx/{name} | {pack} | see sfx/README.md | {lic}"
+        if line not in lines:
+            lines.append(line)
+            n += 1
+    out.write_text("\n".join(lines) + "\n")
+    return n
+
+
+def recording(path: str) -> np.ndarray:
+    """A downloaded recording for a cue's "file": looked up in the film's public/ folder, then in the
+    CC0 library. The silence before its first transient is cut (a click file with 120 ms of lead
+    lands 7 frames late otherwise), the peak is normalised, the tail gets a 5 ms fade."""
+    import soundfile as sf
+    for base in (ROOT / "public", SFX_LIB, Path("/")):
+        p = base / path
+        if p.exists():
+            break
+    else:
+        raise FileNotFoundError(path)
+    x, sr = sf.read(str(p), always_2d=True)
+    x = x.T.astype(np.float64)
+    if sr != SR:
+        from scipy.signal import resample_poly
+        x = resample_poly(x, SR, sr, axis=1)
+    a = np.abs(x).max(axis=0)
+    start = max(0, int(np.argmax(a > a.max() * 0.08)) - int(0.002 * SR))
+    x = x[:, start:]
+    x /= max(np.abs(x).max(), 1e-6)
+    fade = min(x.shape[1], int(0.005 * SR))
+    x[:, -fade:] *= np.linspace(1, 0, fade)
+    return x if x.shape[0] == 2 else np.vstack([x[0], x[0]])
+
+
 def effects(cues: list[dict], seconds: float, key: Key, character: str, vary: Vary, samples=None) -> np.ndarray:
     """Every cue placed on its frame through the weight hierarchy, each event a different take."""
     bus = Bus(seconds)
     heroes = 0
     for c in cues:
         name = c["sound"]
-        if name in ("gap", "stop"):
-            continue  # handled by the form
+        if name in ("gap", "stop", "notes"):
+            continue  # handled by the form, or played by the sampler with the music
         job = ALIASES.get(name, name)
         if job not in JOBS:
             print(f"  no sound designed for cue '{name}': add it to JOBS and make() in score.py")
             continue
         level, kind, anchor = JOBS[job]
         weight = c.get("weight", DEFAULT_WEIGHT.get(job, "support"))
-        if c.get("cut") and weight == "support" and job in TRANSIENT:
+        story = bool(c.get("story"))
+        if c.get("cut") and weight == "support" and job in TRANSIENT and not story:
             weight = "ambient"
+        if story and weight == "ambient":
+            weight = "support"  # an action the story turns on (a click that opens the next scene) is never background
         heroes += weight == "hero"
         if weight == "ambient" and vary.rng.random() < 0.35:
             continue  # ambient events may get nothing: background motion does not need a sound each
         ch = c.get("material", character)
-        argkey = (job, ch, c.get("index", 0), c.get("seconds"), c.get("size"), c.get("on"), weight)
-        s = vary.play(job, make(job, c, key, ch, weight), kind, key=argkey)
+        argkey = (job, ch, c.get("index", 0), c.get("seconds"), c.get("size"), c.get("on"), weight, c.get("file"))
+        if c.get("file"):
+            files = c["file"] if isinstance(c["file"], list) else [c["file"]]
+            pick = files[vary.take(f"file:{job}:{'|'.join(files)}", len(files))] if len(files) > 1 else files[0]
+            USED_FILES.add(pick)
+            s = vary.play(job, lambda seed, f=pick: recording(f), "sample", key=(*argkey[:-1], pick))
+        else:
+            s = vary.play(job, make(job, c, key, ch, weight), kind, key=argkey)
         sjob = job if job != "whoosh" else "airy" if c.get("air") else "swish" if (c.get("seconds") or 0.4) <= 0.18 else "whoosh"
-        if samples is not None and samples.wants(sjob):
+        if samples is not None and samples.wants(sjob) and not c.get("file"):
             smp = samples.play(sjob)
             if sjob in samples.layer:
                 s = dsp.stereo(s)
@@ -629,6 +706,8 @@ def effects(cues: list[dict], seconds: float, key: Key, character: str, vary: Va
                 s = np.pad(s, ((0, 0), (0, L - s.shape[1]))) + 0.5 * np.pad(smp, ((0, 0), (0, L - smp.shape[1])))
             else:
                 s = smp
+        if story:
+            s = dsp.hp(s, c.get("hp", 170))  # a story sound must read on a phone: no energy it cannot play
         t = c["frame"] / FPS
         if anchor == "peak":
             t -= sfx.peak_index(s) / SR
@@ -636,7 +715,7 @@ def effects(cues: list[dict], seconds: float, key: Key, character: str, vary: Va
             t -= s.shape[-1] / SR
         t += vary.offset(weight == "ambient" or anchor == "loose" or c.get("loose", False))
         pan = c.get("pan", float(vary.rng.uniform(-0.25, 0.25))) if s.ndim == 1 else 0.0
-        bus.add(s, t, level * WEIGHT_GAIN[weight], pan)
+        bus.add(s, t, level * WEIGHT_GAIN[weight] * c.get("gain", 1.0), pan)
     if heroes > max(2, seconds / 8):
         print(f"  {heroes} hero cues in {seconds:.0f} s: keep full hits for the title, the reveal and the end card")
     return dsp.room(bus.x, 0.3, 0.1)
@@ -663,6 +742,12 @@ def build(brief: dict, cues: list[dict], seconds: float, root: Path | None = Non
     if smp is not None and smp.write_assets():
         say(f"  samples: {len(smp.used)} files copied to public/sfx, listed in public/sfx/ASSETS.txt")
     n = music.shape[1]
+    # Story sounds cut through by the music stepping aside, as an editor ducks it: about 3 dB from
+    # 20 ms before the sound, back over about 150 ms ("story_duck_db", 0 turns it off).
+    sd = brief.get("story_duck_db", 3.0)
+    story_duck = dsp.duck_curve(n, [c["frame"] / FPS - 0.02 for c in cues if c.get("story")], depth=1 - 10 ** (-sd / 20), attack=0.015, release=0.05) if sd else np.ones(n)
+    if root is not None and USED_FILES:
+        say(f"  found recordings: {copy_found(Path(root))} new licence lines in public/sfx/ASSETS.txt")
     energy, silent = energy_curve(grid, n)
     dips = plan_dips(brief, grid, seconds, [c["frame"] / FPS for c in cues if c.get("cut")])
     for d in dips:
@@ -680,7 +765,7 @@ def build(brief: dict, cues: list[dict], seconds: float, root: Path | None = Non
     for _ in range(5):  # find the level span and opening depth that land LRA and the opening
         level = 10 ** (-span * (1 - energy) / 20) * ~silent
         opening = np.ones(n) if cold else np.where(t < head, 0, 10 ** (-depth * np.clip(1 - (t - head) / 1.6, 0, 1) ** 1.5 / 20))
-        mix = breath_guard(music * level, grid) + fxs * brief.get("fx_level", 0.5)
+        mix = breath_guard(music * level, grid) * story_duck + fxs * brief.get("fx_level", 0.5)
         mix = mix * dipg * opening * tail
         mix[:, silent] = 0
         lo = loudness(mix)
