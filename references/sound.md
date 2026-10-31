@@ -2,6 +2,8 @@
 
 **Music is decided in `music.md`** (genre, tempo, key, palette, hook, form, the registry). This file is everything else: which sound goes on which event, how it is built, where it lands to the frame, how loud it sits against the music, how the film breathes, and how to master it for where it is shown. Where a rule came from, with its source and numbers, is in `sound-research.md`. The CC0 sample library and its measurements are in `sfx/` (`sfx/README.md`, `sfx/ANALYSIS.md`, `sfx/CATALOG.md`, contact sheets in `sfx/sheets/`).
 
+**Sound effects are found, not made** (Oct 31 2026). For every film the agent searches free libraries for premade, human recorded effects, the way a video editor does, and chooses each one for its moment: `sfx-selection.md` is the workflow (roles and tiers, search, audition, fit, pools, trimming, the click rule, measuring), and `sfx-sources.md` is the catalogue of free sources with their licence clauses. A premade recording found for the film is the first choice for every effect; the kit's synthesized effects (section 3, In the kit) are only for a film's signature sound or when no search turns up anything that fits.
+
 Two facts shape everything below. First, the first three films made with this skill measured as near copies of each other, and as louder, brighter, more on the grid and more slammed on every cut than 129 professional films (section 12). Second, the agent cannot hear. Every rule here is something that can be planned from the cue list and measured in the rendered file; say "measured, not heard" in the reply, every time.
 
 Numbers marked **(heuristic)** are working starting points chosen by the research, not measured or published values. Everything else carries its source in `sound-research.md`.
@@ -12,13 +14,14 @@ Numbers marked **(heuristic)** are working starting points chosen by the researc
 2. **Hierarchy.** One to three hero sounds in a 30 s film (the reveal, the title, the end card), small short sounds for support events, nothing for most events. The music carries ordinary cuts, and only structural cuts sit on a bar downbeat (sections 6 and 7). In the cue list this is each cue's `weight` and `cut`.
 3. **Every sound has a type and a size.** Pick the type from the vocabulary (section 3), the weight from the object's size and material (section 5), the pitch from the score's key.
 4. **Sync by type.** Impacts and taps on the contact frame; whooshes peak on the cut; risers end on it (section 6).
-5. **Nothing repeats the same way.** Pools of 3 to 6 variants, small changes of pitch, level and timbre per use; within the film and across films (section 8). No job uses the same source (synth recipe or sample family) as the last film.
+5. **Nothing repeats the same way.** Every repeated role (slides, swishes, pops, landings) gets a per film pool of 5 to 8 different recordings from at least two sources, never the same file twice in a row, with small changes of pitch and level per use; within the film and across films (section 8, `sfx-selection.md` section 8). No job uses the same source (recording, synth recipe or sample family) as the last film.
 6. **Contrast is arranged, never a gain hole.** The film breathes by thinning the arrangement over a bed or a ringing tail, never by pulling the level down; a level change under about 3 dB is not heard, and a deep drop with no musical reason reads as a broken mix (section 9, corrected after the Enogon review).
-7. **Recordings first.** Physical events and instruments are recorded samples in one shared room; synthesis is the fallback, or the signature (section 4b).
+7. **Recordings first, found per film.** Effects are premade, human recorded sounds found for this film from free sources (`sfx-selection.md`, `sfx-sources.md`), instruments are recorded samples, all in one shared room; synthesis is the fallback, or the signature (section 4b).
 8. **An arc that moves.** Start below the body, stay alive until about 85 percent of the length, put the loudest moment where this story needs it, which is not where the last film had it (section 10).
 9. **Darker and more dynamic than the first films**: centroid 1.0 to 2.6 kHz, little above 6 kHz, loudness range 5 to 11 LU (sections 10 and 12, and `music.md`, Tonal balance).
 10. **Every impact survives a phone speaker**: a 120 to 500 Hz knock and a 2 to 5 kHz click on top of any sub (section 14).
 11. **Master to the destination** (section 13), then check the decoded file, the stream and the sync.
+12. **Story actions are clearly heard.** A click or any sound the story turns on peaks about 6 to 9 dB over the music bed around it, with a 2 to 4 dB music dip of about 150 ms where needed, high passed at 150 to 200 Hz, on the press frame or up to one frame late, never skipped and never mixed as background; cue fields `"story": true` and `"gain"`, checked by measurement (`sfx-selection.md`, sections 10 and 11).
 
 ## 2. The sound plan comes first
 
@@ -26,7 +29,7 @@ Sound is decided at concept, by job: what each moment must make the viewer notic
 
 - Unless the brief asks for a silent film, every film gets music and sound design from the start. A silent result is never called "scored".
 - In the storyboard, each shot card's Sound field holds: the weight (hero, support, ambient, or none), the sound type, the event and frame it syncs to, or an explicit "nothing, the music carries it".
-- In the cue list (`audio/cues.py` writes `src/cues.json`), every cue carries `weight` (`hero`, `support` or `ambient`) beside its frame and `sound`, and `cut: true` when it marks a picture cut. `score.py` plays the weights at gains 1.0, 0.4 and 0.16, lets about a third of ambient cues play nothing, keeps full size and the long sub only for hero impacts, and reports more than one hero per 8 s. Defaults when `weight` is missing: `logo` and `boom` hero, `texture` and `tick` ambient, the rest support. Other cue fields: `size` (0 to 1, or `"light"`, `"heavy"`), `material` (overrides the film's character), `seconds`, `index`, `on` (toggle), `notes` (the logo's hook as MIDI notes), `air` (whoosh), `direction` (1 or -1), `pan`, `loose` (allows a small start offset).
+- In the cue list (`audio/cues.py` writes `src/cues.json`), every cue carries `weight` (`hero`, `support` or `ambient`) beside its frame and `sound`, and `cut: true` when it marks a picture cut. `score.py` plays the weights at gains 1.0, 0.4 and 0.16, lets about a third of ambient cues play nothing, keeps full size and the long sub only for hero impacts, and reports more than one hero per 8 s. Defaults when `weight` is missing: `logo` and `boom` hero, `texture` and `tick` ambient, the rest support. Other cue fields: `size` (0 to 1, or `"light"`, `"heavy"`), `material` (overrides the film's character), `seconds`, `index`, `on` (toggle), `notes` (the logo's hook as MIDI notes), `air` (whoosh), `direction` (1 or -1), `pan`, `loose` (allows a small start offset). For found sounds: `file` (a recording in the film's `public/` folder or the CC0 library, played instead of the synthesized effect, its lead silence trimmed to the transient and its peak normalised), `story` (`true` for an action the story turns on: never demoted to ambient, never skipped) and `gain` (a per cue level multiplier); `sfx-selection.md`, section 10, says exactly what each does.
 - Anything that counts or runs (typing, ticks, a counter following a line) is generated from the same formula the picture uses.
 - Effects support a musical accent, complement it, or leave it room. Never double every musical hit with an effect, and never put the same whoosh on every transition. A set of whooshes and hits does not replace a composition (`music.md`).
 - After a speed ramp or a retimed shot, recompute the accent frames from the new timing; do not change the music's tempo or pitch by accident.
@@ -70,6 +73,8 @@ Useful durations by job, from UI sound libraries: click 30 to 120 ms, hover 15 t
 What the library shows across all 1126 sounds: **what you hear is short even when the file is long.** Clicks ring to -40 dB over 60 to 200 ms but drop 20 dB in 8 to 26 ms; impacts have a 150 to 450 ms tail but a d20 of 17 to 71 ms. Only bells and chimes keep a d20 above 100 ms. A real object moving through air is a low "whum" with a whistle, not hiss; hiss reads as a designed digital transition. Speed comes from a short length with the peak early, weight from length, a slower attack and width.
 
 ### In the kit
+
+These synthesized effects are the **fallback**, not the default: a cue with a `"file"` plays a recording found for the film (`sfx-selection.md`), and the synth plays only where the film's signature needs a designed sound or no search turned up a recording that fits. The job names below still decide how every cue sits on its frame and its base level, recording or not.
 
 `sfx.py` has one effect per job, and the cue's `sound` names the job. Every effect takes a `seed` (same seed, same sound) and most take `size` (0 light to 1 heavy: lower, longer, wider). Measured with `sfx_catalog.py --synth-only --check`, 665 of 686 measures of 152 renders sit inside the library ranges above (measured, not heard).
 
@@ -125,7 +130,7 @@ The film's `character` in `music.json` is one of seven: `glass`, `wood`, `metal`
 
 Every recipe reduces to a few shapes: filtered noise with a moving cutoff plus pitch movement (whooshes, risers); a sine with a fast downward pitch envelope plus a noise click (booms, sub drops); transient, body, sub and tail aligned on one sample (impacts); short enveloped tones with a noisy transient (UI sounds). Each layer owns its own band, and only one layer owns the sub.
 
-The kit's `sfx.py` already builds the jobs above this way. These recipes are for a film's own designed sounds (the signature, a special moment) and for judging any sound.
+The kit's `sfx.py` already builds the jobs above this way. These recipes are not how a film gets its clicks, whooshes, paper or impacts: those are found recordings (`sfx-selection.md`). The recipes are for a film's own designed sounds (the signature, a special moment), for a job no search turns up, and for judging any sound, found or made.
 
 **Shared rules for every generated sound.** Linear attack of at least 0.5 to 2 ms (never zero, it clicks), exponential release, a 3 ms fade to exactly zero at the end, DC removed, harmonics kept below about 8 kHz. Exponential pitch glides are built by integrating the frequency (`phase = 2 pi cumsum(f) / SR`), never `sin(2 pi f t)` with a moving f. One shared short reverb for all effects, so everything sits in one room. An exponential decay with time constant tau is 20 dB down after 2.3 tau, so choose **tau = wanted d20 / 2.3** (a 20 ms d20 needs tau 9 ms). Treating the decay constant as the length is what made the kit's first effects ring five to ten times too long. In the kit, `dsp.dec(n, d20_ms)` takes the d20 directly; `dsp.perc()` still takes a time constant. `dsp.glide`, `dsp.pink`, `dsp.modal`, `dsp.repitch` and `dsp.spread` cover pitch tracks, pink noise, modal bodies, repitching and width.
 
@@ -178,13 +183,13 @@ The kit's `sfx.py` already builds the jobs above this way. These recipes are for
 
 ### Samples from the library
 
-Recorded effects come first (section 4b). The kit's code still has samples off by default, so every film turns them on (`rights.md`) with a `samples` block in `music.json`, and synthesizes only the jobs the library is thin on or the signature:
+Recorded effects come first (section 4b), and the first of those are the ones found for this film and placed with a cue's `"file"` (`sfx-selection.md`). The `samples` block below is the quick route for jobs the film did not search for: it picks from the local CC0 library automatically. The kit's code still has samples off by default, so a film that wants it turns it on (`rights.md`) in `music.json`:
 
 ```json
 "samples": {"enabled": true, "jobs": ["card", "logo"], "layer": ["impact"]}
 ```
 
-A sensible start is `"jobs": "all"` with `"layer": ["impact", "boom"]`. `jobs` (a list, or `"all"`) are played from a sample instead of the synth; `layer` puts a sample under the synth at -6 dB. `samples.py` picks each job's family (the picks of `sfx/ANALYSIS.md` section 3, else the 3 nearest files by features in the job's category, never clipped, lead silence under 150 ms), copies the files into the film as `public/sfx/<pack>__<path>`, trims their lead silence, and writes `public/sfx/ASSETS.txt` (file, pack, source page, CC0 1.0). The film reads them from there, with the same variation as synthesized sounds. `python audio/samples.py` lists every job's family. The library is thin on pops (19), whooshes (30) and real risers; synthesize those.
+A sensible start is `"jobs": "all"` with `"layer": ["impact", "boom"]`. `jobs` (a list, or `"all"`) are played from a sample instead of the synth; `layer` puts a sample under the synth at -6 dB. `samples.py` picks each job's family (the picks of `sfx/ANALYSIS.md` section 3, else the 3 nearest files by features in the job's category, never clipped, lead silence under 150 ms), copies the files into the film as `public/sfx/<pack>__<path>`, trims their lead silence, and writes `public/sfx/ASSETS.txt` (file, pack, source page, CC0 1.0). The film reads them from there, with the same variation as synthesized sounds. `python audio/samples.py` lists every job's family. A family is only 2 or 3 files from one pack, so `samples.py` alone cannot give a repeated role the pool of 5 to 8 recordings from two sources it needs (`sfx-selection.md`, section 8). The library is thin on pops (19), whooshes (30) and real risers (26); find those per film from `sfx-sources.md` (Freesound CC0, Sound Digitator, SoundResponse, Mixkit, 99Sounds), and synthesize only when nothing fits.
 
 ### Ideas from earlier films (designs, never reuse as they were)
 
@@ -198,17 +203,18 @@ The Enogon film (mgpro 2.0.0) passed every check in section 12, and the user sti
 
 **The order, for every sound and every part:**
 
-1. A recording: a CC0 instrument through the sampler, an effect from the CC0 library (`sfx/`) or another cleared source (`rights.md`).
+1. A recording: a CC0 instrument through the sampler; an effect found for this film from a cleared free source (`sfx-selection.md`, `sfx-sources.md`), the skill's CC0 library (`sfx/`) included.
 2. A recording transformed: pitched to the key, filtered, reversed, layered, stretched to the move.
-3. Synthesis, only as the fallback for a job the library cannot do, or for the film's own signature sound. Then it follows the synthesis rules below.
+3. Synthesis, only as the fallback for a job no search for this film could fill, or for the film's own signature sound. Then it follows the synthesis rules below.
 
 ### Effects: recorded beats synthesized, now measured
 
 In a 2026 study, 18 audio professionals rated scenes built from library samples above scenes using procedural sounds, by **13.8 percent (live action) to 34.8 percent (a cartoon everyday scene)**. Synthetic sounds were believable for sci-fi (lasers, rockets, air) and least believable for everyday actions. Classifiers separated the two groups at 90 to 95 percent from temporal centroid, spectral flatness, high frequency content, log attack time and effective duration, and the professionals asked for more low end on impacts, a stronger first hit, more layering and more reverb ([arXiv 2605.31082](https://arxiv.org/html/2605.31082)). A footstep model that matched the spectrum still lacked "temporal sharpness" until a transient was synthesized on purpose ([arXiv 2412.18710](https://arxiv.org/pdf/2412.18710)).
 
 - **Physical events are recordings**: a card landing, paper, a box closing, a door, a hand on wood, a drum, a stamp. A hero impact is a recorded hit (a real knock, a real drum) with the kit's sub only as a layer under it.
-- **Synthesis stays for** UI ticks, digital blips and sci-fi glows, and then it has a sharp transient of a few ms, a body with a downward pitch envelope, a tail into the shared room and variation per instance **(heuristic, from the study's features)**. Layer transient, body and tail with aligned attacks ([Pixflow](https://pixflow.net/blog/sound-effects-layering/)).
-- **Sources** (`rights.md`): the skill's CC0 library (`sfx/`, thin on pops, whooshes and real risers); the Sonniss GDC bundles, royalty free, "no attribution", explicitly covering "advertisements, trailers", forbidding redistribution as sound effects and AI training ([Sonniss licence](https://sonniss.com/gdc-bundle-license/)), 23.5 GB for 2024 in nine parts, so take one part at a time and keep only whooshes, impacts, foley, paper, wood and mechanical sounds; Freesound's CC0 subset through `filter=license:"Creative Commons 0"` (originals need OAuth2, previews are lossy, [Freesound API](https://freesound.org/docs/api/resources_apiv2.html)). Record each file's source URL, licence and download date.
+- **UI clicks and taps are recordings too**: a real mouse or trackpad (Freesound CC0), Kenney's designed clicks and switches, not the kit's synthesized `click` (`sfx-selection.md`, section 10).
+- **Synthesis stays for** digital blips, sci-fi glows, a data chatter no library has, and the film's signature, and then it has a sharp transient of a few ms, a body with a downward pitch envelope, a tail into the shared room and variation per instance **(heuristic, from the study's features)**. Layer transient, body and tail with aligned attacks ([Pixflow](https://pixflow.net/blog/sound-effects-layering/)).
+- **Sources**: every free source, what it is good for, how to download it and its licence clause are in `sfx-sources.md` (31 October 2026); the summary that was here: the skill's CC0 library (`sfx/`, thin on pops, whooshes and real risers); the Sonniss GDC bundles, royalty free, "no attribution", explicitly covering "advertisements, trailers", forbidding redistribution as sound effects and AI training ([Sonniss licence](https://sonniss.com/gdc-bundle-license/)), tens of GB a year (2024 counted as 23.5 GB in nine parts here and 27.5+ GB by GameFromScratch; 2026 is 7.47 GB), so take one part at a time and keep only whooshes, impacts, foley, paper, wood and mechanical sounds; Freesound's CC0 subset through `filter=license:"Creative Commons 0"` (originals need OAuth2, previews are lossy, [Freesound API](https://freesound.org/docs/api/resources_apiv2.html)). Record each file's source URL, licence and download date.
 - **Across films**: the same synth recipe in every film is a family sound even with a new seed, and the shared transient check (r above 0.9) does not catch a family resemblance. No hero or support job may use the same source (the same synth recipe and character, or the same sample family) as the last film. Write each job's source in the sound plan of `SCRIPT.md` and in the film's registry entry (`"effects": {"whoosh": "sample: <pack>/<file>", ...}`), so the next film can avoid it.
 
 ### Instruments: the sampler path
@@ -321,7 +327,8 @@ Early is noticed sooner than late, because early never happens in nature. So har
 | Weight | How many | What it gets |
 |---|---|---|
 | `hero` | 1 to 3 in a 30 s film, up to 4 or 5 in 60 s (the kit reports more than one per 8 s): the reveal, the drop, the title slam, the end card | the full layered sound (transient, body, sub, tail), the loudest moment, the music making room; gain 1.0 |
-| `support` | the events that carry meaning: a press, a card landing, a check, a counter reaching its value | small, short sounds from the vocabulary, 8 to 14 dB under the music; gain 0.4 |
+| `support` with `"story": true` | the 2 to 5 actions the story turns on: the click that opens the next scene, the press that exports | a found recording peaking 6 to 9 dB **over** the bed, never skipped, never demoted on a cut; gain 0.4 times the cue's `gain`, set by measurement (`sfx-selection.md`, sections 10 and 11) |
+| `support` | the events that carry meaning: a card landing, a check, a counter reaching its value, a secondary click | small, short sounds from the vocabulary, 8 to 14 dB under the music (secondary clicks 4 to 8 dB under the story clicks); gain 0.4 |
 | `ambient` | runs and repeats: typing, ticks, data points, grains | very quiet, generated from the picture's formula, varied; gain 0.16, and about a third of ambient cues play nothing |
 | none (no cue) | background motion, secondary elements, most ordinary cuts | nothing; the music or the bed carries them |
 
@@ -342,7 +349,7 @@ Identical sounds repeated read as a machine gun, and the ear learns them and sto
 - Pitch jitter per use: noisy sounds (whooshes, ticks, paper) about 100 to 200 cents either way; tonal sounds tuned to the key stay small (the kit uses 12 cents, bells 6), or move by scale degrees. Game footsteps use a pitch factor of 0.85 to 1.15 (about 280 cents), which is too wide for anything tonal.
 - Level jitter 1 to 3 dB either way (the kit: 1.5); a start offset of a few ms, only on loose sounds.
 - Timbre variation (filter cutoff, a swapped layer, per band pitch) hides repetition better than pitch alone; whole sound pitch shifting helps less than expected.
-- With samples: the same bag and jitter (100 cents), plus 2 or 3 files of a family.
+- With samples: the same bag and jitter (100 cents), plus 2 or 3 files of a family. With found recordings (a cue's `"file"`), the jitter varies one file, which is not a pool: rotate 5 to 8 different recordings from at least two sources across a repeated role's cues in `cues.py`, never the same file twice in a row (`sfx-selection.md`, section 8). The first Enogon film played one slide sound on every slide, and the user heard it.
 
 **Sync points stay exact.** Never jitter a sound that is synced to picture; humanise the music, the ambient layers and the choice of sample.
 
@@ -412,8 +419,9 @@ Starting levels, against the music at that moment (sourced ranges from mixing gu
 |---|---|
 | music bed | the reference, 0 dB |
 | ambient ticks, chatter, beds | 12 to 24 dB under |
-| UI taps, clicks, pops, blips | 8 to 14 dB under |
-| whooshes | 6 to 10 dB under |
+| story clicks (the actions the story turns on) | 6 to 9 dB **over** the bed, a 2 to 4 dB music dip of about 150 ms where it still hides (`sfx-selection.md`, section 10) |
+| secondary clicks, UI taps, pops, blips | 8 to 14 dB under (4 to 8 dB under the story clicks) |
+| whooshes | 3 to 10 dB under (Contra's transitions measured a median 2.6 dB under; "if a viewer notices the whoosh consciously, it is too loud") |
 | support thuds | 8 to 12 dB under |
 | hero hits | 0 to 3 dB over the music peak for the frames of the hit, with the music ducked 3 to 6 dB around it |
 

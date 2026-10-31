@@ -66,6 +66,30 @@ Each interval it prints is a candidate, not a verdict: look at a dense run of fr
 
 **8. Length from content.** The length is the sum of what the story needs, not a round number filled; no scene is stretched to reach a planned length (`craft.md`, Pacing).
 
+**9. Every story sound audible, measured.** Every action the story turns on (the click that opens the next scene, the press that exports) is a cue with `"story": true`, and the check in `sfx-selection.md`, section 11, prints for each one at least 6 dB over the bed (its loudest 10 ms against the median 50 ms level of the music in the 1.5 s before) and at least about 3 dB over the music at that moment above 1 kHz. Write both numbers per cue in `REVIEW.md`, and the method; a peak meter figure is not this number. No story cue is `ambient` and none lands on the music's own accent. Enogon v2's clicks, which the user heard as too quiet, measured -0.2 to -7.7 dB by this check (`lessons.md`, Sound effects review).
+
+**10. No identical repeats of a role.** For every role that sounds more than once (slides, swishes, pops, landings, clicks, keystrokes), list the files its cues play in order: no file twice in a row, a pool of 5 to 8 recordings from at least two sources for slides and swishes, 3 to 5 for story clicks, 6 to 10 keystrokes for typing (`sfx-selection.md`, section 8). This prints every repeat and must print nothing; also check that no repeated role relies only on one synth recipe or one `samples.py` family. The first Enogon film played the same slide sound on every slide.
+
+```python
+# python repeats.py : every role whose cues play the same file twice in a row
+import json
+last = {}
+for c in sorted((c for c in json.load(open("src/cues.json")) if c.get("file")), key=lambda c: c["frame"]):
+    if last.get(c["sound"]) == c["file"]:
+        print(f"frame {c['frame']}: {c['sound']} plays {c['file']} again")
+    last[c["sound"]] = c["file"]
+```
+
+**11. Every downloaded file has a licence line.** Every file under `public/sfx/` and every `"file"` in `src/cues.json` has a line in `public/sfx/ASSETS.txt`: source and author, source page, licence and version, download date, what was done to it. Every source is in table 1 of `sfx-sources.md`, or the user confirmed its condition (a paid plan, a credit place); no file was scraped from Pixabay or another browser only site; no stock sound is the sonic logo; no non CC0 file is tracked in git (`git ls-files public/sfx` shows only CC0 files and `ASSETS.txt`). Check:
+
+```bash
+for f in public/sfx/*; do [ "$(basename "$f")" = ASSETS.txt ] || grep -qF "$(basename "$f")" public/sfx/ASSETS.txt || echo "no licence line: $f"; done
+python3 -c 'import json; [print(c["file"]) for c in json.load(open("src/cues.json")) if c.get("file")]' | sort -u |
+  while read -r f; do grep -qF "$(basename "$f")" public/sfx/ASSETS.txt || echo "no licence line: $f (cue file)"; done
+```
+
+On Enogon v2 both checks print lines: its four story clicks all play one file (`remotion-cc0/mouse-click.wav`), and four Kenney clicks in `public/sfx/` plus the three cue files read from the library have no licence line.
+
 ## Fix, recheck, finish
 
 - Fix the cause, not the symptom. Re-view each changed range together with its neighbouring phases, then the whole film again.

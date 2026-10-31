@@ -120,5 +120,6 @@
   "centroid": 1800,
   "rolloff": 4000
  },
- "bed": 0.5
+ "bed": 0.5,
+ "story_duck_db": 6.0
 }

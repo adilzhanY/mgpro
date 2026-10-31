@@ -20,6 +20,15 @@ To see what changed between two versions: `git diff v1.0.0 v2.0.0 --stat`. To go
 
 Every film records the skill version it was made with in its `SCRIPT.md` header and in `music/registry.json` (`"mgpro": "X.Y.Z"`), so a later review knows which rules the film followed.
 
+## 3.1.0 (2026-10-31)
+
+Sound effects are found, not made. From the user's request after Enogon v2 (search premade sounds the way human editors do, choose each one wisely, make the clicks audible) and a third deep research run (seven researchers: major free sites and licences, creator and niche packs, editors' workflow, UI and cursor sounds, motion sounds, levels and placement, measured case studies of human edited product films), in `research/free-sfx/`.
+
+- New `references/sfx-sources.md`: every free source in three tables (safe for client ads without credit; credit, paid plan or one tool only; excluded), how to download each, the quoted licence clauses and the traps (no stock sound as a sonic logo, no raw files in templates, Pixabay forbids systematic copying, Fairlight only in Resolve, CapCut only in CapCut), named Freesound recordists and IDs per role.
+- New `references/sfx-selection.md`: the editor's workflow as steps per film (roles, search words, audition at matched loudness, judge fit, pools of 5 to 8 takes from two or more sources, trim to the transient, licence lines), the table per sound type (source, IDs or search terms, licence, length, level, timing, budget, variation), the three level tiers, the story sound rule and a measurement script.
+- Kit (`score.py`): `"file"` may be a pool of recordings rotated without repeats; `"story": true` cues are never skipped or ambient, are high passed at 170 Hz, and the music ducks under them (`story_duck_db`); found files are copied into `public/sfx/` with licence lines.
+- Enogon: story clicks were too quiet (support or ambient weights, random skips, a 123 ms lead silence); now three CC0 mouse click recordings (Remotion 678248, Freesound 683099 and 213004) rotate, measured +3 to +8 dB over the bed and +5 to +17 dB over the music in their band. Lessons in `lessons.md`, self checks 9 to 11 in `review.md`.
+
 ## 3.0.1 (2026-10-29)
 
 Enogon example: the lockup now waits for the cube to settle and the wordmark slides out from behind it (it had overlapped the moving cube for a few frames).

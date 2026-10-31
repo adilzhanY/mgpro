@@ -9,7 +9,7 @@ For each thing the film shows or plays, write where it comes from and on what te
 ## Safe
 
 - **Drawn in code**: shapes, UI parts, charts, particles, 3D geometry, gradients, grain. The core of every film.
-- **Audio written in code**: the music is composed in code (`audio/score.py` and the kit audio library) and performed by the CC0 instruments that `fetch_instruments.sh` installs (VSCO 2 CE, VCSL, Karoryfer and Versilian SFZ instruments, FreePats Upright Piano KW) in a Voxengo room (royalty free for any purpose, commercial included), with synthesis for anything they do not cover. Effects come from the CC0 library or another cleared source below, synthesized where none fits. Never loops, stock music or finished music from a library: the notes are always this film's own (Enogon review, `sound.md` section 4b).
+- **Audio written in code**: the music is composed in code (`audio/score.py` and the kit audio library) and performed by the CC0 instruments that `fetch_instruments.sh` installs (VSCO 2 CE, VCSL, Karoryfer and Versilian SFZ instruments, FreePats Upright Piano KW) in a Voxengo room (royalty free for any purpose, commercial included), with synthesis for anything they do not cover. Effects are premade, human recorded sounds found for each film from the cleared free sources in `sfx-sources.md` (table 1), the CC0 library below included, synthesized only for a signature or where no search fits (`sfx-selection.md`). Never loops, stock music or finished music from a library: the notes are always this film's own (Enogon review, `sound.md` section 4b).
 - **The product's own assets**: its logo and wordmark, its colours, its UI, its copy, its data. Check the logo is really the product's (the user's own, not a placeholder from a template).
 - **Permissive fonts**: SIL OFL fonts (Space Grotesk, IBM Plex Sans, Geist, Inter) through fontsource. Check the licence field of the package when in doubt.
 - **Permissive icon sets**: Lucide (ISC), Tabler (MIT), Material Symbols (Apache 2.0). Use the set the product uses.
@@ -21,18 +21,30 @@ For each thing the film shows or plays, write where it comes from and on what te
 - **Store badges and platform marks**: "Get it on Google Play", "Download on the App Store", Android robot, Apple logo. They have strict brand rules and imply a listing that may not exist. Write "For Android" or "For iPhone" in the product's own type instead.
 - **Other companies' logos and products** (gym equipment brands, a competitor's UI, a payment provider's logo).
 - **Real people**: names of public figures, faces, voices, likeness. Real colleague names only when the user supplies them.
-- **Stock footage, stock music, sample packs of unknown licence, sounds ripped from operating systems** (the macOS "sent" swoosh, the iPhone keyboard click). Use a cleared recording or synthesize an original instead. Sound libraries are sorted in "Sound effects from a library" below.
+- **Stock footage, stock music, sample packs of unknown licence, sounds ripped from operating systems** (the macOS "sent" swoosh, the iPhone keyboard click). Use a cleared recording instead (`sfx-sources.md`). Sound libraries are sorted in "Sound effects from a library" below.
 - **Instrument libraries that exclude advertising or need a credit**: Sonatina Symphonic Orchestra is under CC Sampling Plus 1.0, which states "All advertising and promotional uses are excluded" ([CC legal code](https://creativecommons.org/licenses/sampling+/1.0/legalcode)); Virtual Playing Orchestra embeds Sonatina samples, so it inherits that unless every patch is verified file by file; Spitfire LABS lives behind a Splice account with no headless Linux route. CC BY libraries (Salamander Grand Piano, Naked Drums) are legal but need a credit; prefer the CC0 set. The checked list is in `sound.md`, section 4b.
 - **Fonts without a clear licence** or desktop fonts the user owns but cannot embed.
 - **Copyrightable text** that is not the product's own (instructions copied from a dataset, song lyrics, quotes).
 
 ## Sound effects from a library
 
-**Recorded first (changed after the Enogon review).** Physical events (paper, wood, a card landing, a drum, a box closing) are recordings: professionals rated library samples 13.8 to 34.8 percent above procedural sounds in a 2026 study (`sound.md`, section 4b). Turn samples on in every film: `"samples": {"enabled": true, "jobs": "all", "layer": [...]}` in `music.json` (the kit's code still defaults to off; `sound.md` section 4). Synthesis stays for UI ticks, digital sounds and the signature, and keeps a film's transients its own where no recording fits. Pick different files from the last film so no two films share a transient (under 10 percent of strong onsets, `sound.md` section 8). Say in the reply which samples the film uses.
+**Found per film (changed 31 October 2026).** Every effect is a premade, human recorded sound that the agent finds for this film from a free source whose licence covers a client ad with no credit, the way a video editor does (`sfx-selection.md`); physical events were already recordings after the Enogon review, because professionals rated library samples 13.8 to 34.8 percent above procedural sounds in a 2026 study (`sound.md`, section 4b). Synthesis stays for a signature sound and for a job no search can fill. Pick different files from the last film so no two films share a transient (under 10 percent of strong onsets, `sound.md` section 8). Say in the reply which recordings the film uses.
 
-### Allowed: the skill's CC0 library
+**The sources and their clauses are in `sfx-sources.md`**, read from the licence pages on 31 October 2026, in three tables: safe for client ads without credit (the CC0 library, Kenney, Freesound CC0, Sonniss GDC, Mixkit, Pixabay, 99Sounds, BOOM free packs, Soundly Free, SoundJay, SoundGator, Sound Digitator, SoundResponse, Fiftysounds, Remotion's CC0 files, Sonic Pi); usable only with a credit, a paid plan or one tool (Zapsplat, Freesound CC BY, the CC BY UI packs, freesfx.co.uk, Free To Use Sounds, Uppbeat, A Sound Effect, AEJuice, Adobe Stock, Apple content, the Fairlight library, CapCut, Canva, the AI generated BudgetPixel and ElevenLabs, the paid libraries); and excluded (BBC RemArc, Freesound CC BY-NC and Sampling+, the CC BY-NC "Sound Pack for Motion Designers", the YouTube Audio Library outside YouTube, Partners In Rhyme, Videvo, unconfirmed free tiers, Gumroad editor packs with no written licence, soundcn's Blizzard sounds, operating system sounds, Remotion's meme sounds and `ding.wav`). A source not in table 1 goes in only when the user says its condition is met.
 
-`sfx/` holds 1126 sounds from 30 packs, every one CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/): no attribution, commercial and advertising use allowed, no share alike, no non commercial clause. Each pack folder holds its licence file; the per pack table (author, source page, licence) is in `sfx/README.md`.
+### The clause traps
+
+1. **No stock sound as a sonic logo.** Pixabay bars use "as part of a trade-mark ... or service mark", Adobe bars audio in "logos or ... branding material", CapCut bars use "as a ... logo"; Mixkit and Soundsnap ban Content ID registration. The sonic logo is composed for the film; a found sound may only sit under it as a non tonal layer.
+2. **No raw files in templates or shared repositories unless CC0.** Mixkit ("in a tool or template"), Sonniss ("project template"), 99Sounds (no redistribution "(even for free)") and Adobe forbid it. A non CC0 file lives only in the film's `public/sfx/`, kept out of git with `ASSETS.txt` committed as its manifest, never in `templates/examples/` or the skill repo; a client receives the rendered film, not the audio folder.
+3. **Pixabay forbids "bulk, large-scale or systematic copying"** and automated collection for machine learning: pick by hand, a few files per film. Mixkit, 99Sounds, BOOM and Zapsplat are browser flows too, never scraped.
+4. **The Fairlight library only inside DaVinci Resolve, CapCut materials only inside CapCut** (and one non commercial CapCut item makes the whole project non commercial): neither can go into a Remotion film.
+5. **CC0 and user upload sites promise nothing about provenance**; only Sonniss warrants non infringement, and a Pixabay ambience reportedly failed Epic's content review. Prefer curated sources and named recordists. Content ID risk for short effects is low (the registrations found concern music), the real risk is a re uploaded commercial sound.
+
+Sonniss binds each file to the licence version current on its download date, and on Freesound the licence is per sound, so the record of every file carries its source page, author, licence and version and download date (`sfx-sources.md`, section 6).
+
+### The skill's CC0 library
+
+`sfx/` holds 1126 sounds from 30 packs, every one CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/): no attribution, commercial and advertising use allowed, no share alike, no non commercial clause. Each pack folder holds its licence file; the per pack table (author, source page, licence) is in `sfx/README.md`. It is one source among those in `sfx-sources.md`, already on disk, and thin on pops, whooshes and risers.
 
 | Source | Packs | Licence evidence |
 |---|---|---|
@@ -40,40 +52,12 @@ For each thing the film shows or plays, write where it comes from and on what te
 | OpenGameArt | 21 packs (swishes, click clips, pops, UI feedback, bells, sci fi, breaking and hits, and more) | each page's "License(s)" field lists CC0 and nothing else; packs listing several licences were left out |
 | Remotion SFX | 5 files | the CC0 originals from Freesound that Remotion mirrors; each attribution line on remotion.dev reads "License: Creative Commons 0" |
 
-Rules for a sample in a film:
+### Rules for every found sound or sample in a film
 
-1. It is copied into the film (`samples.py` does this: `public/sfx/<pack>__<path>`), never read from `~/.local/share` at render time.
-2. It is recorded in the film's asset list (`samples.py` writes `public/sfx/ASSETS.txt`: file, pack, source page, CC0 1.0); add the date in the reply. No credit goes on screen.
-3. Every use is varied (`vary.py`: a bag of takes, pitch and level jitter) and transformed to this film (`sound.md` section 8). Do not use the same files the last film used; the shared transient check still applies.
-4. CC0 is only as clean as the uploader: the waiver says the work comes "as-is" and the affirmer "disclaims responsibility for clearing rights of other persons". Kenney (one author, self made) is low risk; single OpenGameArt uploads carry a small risk of re uploaded material, which is why the source of each file is recorded.
-
-### Allowed only when the user asks, file by file
-
-These licences allow a sold commercial without credit, but they are not in the library, cannot all be fetched by script, and restrict the raw files. Use one only when the user asks, record source, licence version and download date per file, and never commit the raw files to a shared or public repo (keep them in an untracked local folder with a manifest in git; give a client the rendered film and a cue sheet, not the project's audio folder).
-
-| Source | What it allows | Why it is not the default |
-|---|---|---|
-| Sonniss GDC Game Audio Bundles | commercial use and sync "without attribution"; finished projects "may be shared, published and sold in the normal way" | licence v2.0 (effective 27 August 2026): no distributing the sounds "as sound effects", edited versions "remain licensed material", AI training prohibited; tens of GB |
-| BOOM Library free packs | "any non-commercial and commercial productions", no credit | redistribution terms not retrieved; cart or newsletter download |
-| 99Sounds | personal and commercial, "for yourself or a client", no credit | no redistribution "even for free" of the files |
-| Pixabay sound effects | Pixabay Content License, no credit | no "Standalone" distribution, and "bulk, large-scale or systematic copying" prohibited (terms of 20 October 2026); it is not CC0 any more, whatever old tutorials say |
-| Mixkit sound effects | commercial use, no credit (Mixkit's own summary page) | the verbatim licence text could not be retrieved |
-| Freesound, CC0 sounds only | anything, including selling | an account or API key per download; check each sound's licence |
-| Sonic Pi samples | CC0 | few sounds (about 206), mostly musical |
-
-### Not allowed for client work
-
-| Source | Why |
-|---|---|
-| BBC Sound Effects (RemArc licence) | personal, educational or research use only; commercial use is not allowed |
-| YouTube Audio Library | granted only for use in your own YouTube videos, with credit in the description; nothing covers an ad shown elsewhere |
-| Freesound CC BY NC and Sampling+ sounds | NC means "you can't earn any money" with the work (monetized YouTube counts as commercial); Sampling+ excludes advertising |
-| Freesound and OpenGameArt CC BY sounds, Universal UI Soundpack (CC BY 4.0), OpenGameArt "UI Sound Effects Library" (CC BY 3.0) | attribution required, and a commercial has no credit roll |
-| Zapsplat | the standard (free) licence requires a credit inside the project and is for "a single user": the sounds "must not be shared with any person", so handing project files to a client breaks it; Gold removes the credit but not the single user terms |
-| Uppbeat | the free tier needs a credit; client work and paid advertising need the Business plan |
-| Operating system and app sounds (macOS, iOS, Android, Windows) | other companies' brand signatures; older macOS licences limit bundled content to personal, non commercial use |
-| Remotion's meme sounds and `ding.wav` | no free licence |
-| Anything whose licence page you cannot read, and generated audio from a plan without commercial terms | no licence to point to |
+1. It is copied into the film's `public/sfx/` under a role and source name (`click-<author>-<id>.wav`); `samples.py` does this for library picks. A cue's `"file"` may read the CC0 library directly while drafting, but the final film holds every file it plays, so it renders without `~/.local/share`.
+2. It has a line in `public/sfx/ASSETS.txt`: file, source and author, source page, licence and version, download date, what was done to it, and for anything not CC0 that it is kept out of git (`sfx-sources.md`, section 6). No credit goes on screen; every file is listed in the reply.
+3. Every repeated role draws from a pool of different recordings, and every use is varied and transformed to this film (`sfx-selection.md`, section 8; `sound.md` section 8). Do not use the files the last film used; the shared transient check still applies.
+4. CC0 is only as clean as the uploader: the waiver says the work comes "as-is" and the affirmer "disclaims responsibility for clearing rights of other persons". Kenney (one author, self made) is low risk; single uploads on Freesound, OpenGameArt or Pixabay carry a small risk of re uploaded material, which is why the source of each file is recorded.
 
 ## Downloaded 3D models and generated images
 
@@ -91,6 +75,6 @@ Redraw it. A streak creature, a trophy, an exercise demo, a mascot: draw a simpl
 
 ## Say it
 
-In the final reply, name anything left out for rights reasons and why, in one line each, so the user can supply a cleared version if they have one. When the film uses samples, list them (file, pack, licence) in the reply too.
+In the final reply, name anything left out for rights reasons and why, in one line each, so the user can supply a cleared version if they have one. List every found sound and sample in the reply too (file, source and author, licence).
 
-Sources for the sound licences (checked 27 October 2026): `sound-research.md`, section 15.
+Sources for the sound licences: `sfx-sources.md` and `research/free-sfx/` (checked 31 October 2026); the earlier check of 27 October 2026 is in `sound-research.md`, section 15.
